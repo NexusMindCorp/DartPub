@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[sub_resource type="Environment" id="Environment_sala"]
+background_mode = 1
+background_color = Color(0.13, 0.12, 0.12, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.91, 0.82, 1)
+ambient_light_energy = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Material_piso"]
+albedo_color = Color(0.27, 0.19, 0.14, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_piso"]
+material = SubResource("Material_piso")
+size = Vector3(5, 0.1, 5.8)
+
+[sub_resource type="StandardMaterial3D" id="Material_parede"]
+albedo_color = Color(0.37, 0.31, 0.29, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_parede"]
+material = SubResource("Material_parede")
+size = Vector3(5, 3, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_teto"]
+material = SubResource("Material_parede")
+size = Vector3(5, 0.1, 5.8)
+
+[sub_resource type="BoxShape3D" id="Forma_horizontal"]
+size = Vector3(5, 0.1, 5.8)
+
+[sub_resource type="BoxShape3D" id="Forma_parede"]
+size = Vector3(5, 3, 0.1)
+
+[node name="Sala" type="Node3D"]
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_sala")
+
+[node name="Luz" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.7, 0.45, 0)
+light_energy = 0.75
+
+[node name="Piso" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.05, 2.81)
+mesh = SubResource("Mesh_piso")
+
+[node name="Parede" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.5, -0.0905)
+mesh = SubResource("Mesh_parede")
+
+[node name="Teto" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.05, 2.81)
+mesh = SubResource("Mesh_teto")
+
+[node name="PisoFisico" type="StaticBody3D" parent="." groups=["piso_dardos"]]
+position = Vector3(0, -0.05, 2.81)
+
+[node name="Colisor" type="CollisionShape3D" parent="PisoFisico"]
+shape = SubResource("Forma_horizontal")
+
+[node name="ParedeFisica" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.5, -0.0905)
+
+[node name="Colisor" type="CollisionShape3D" parent="ParedeFisica"]
+shape = SubResource("Forma_parede")
+
+[node name="TetoFisico" type="StaticBody3D" parent="."]
+position = Vector3(0, 3.05, 2.81)
+
+[node name="Colisor" type="CollisionShape3D" parent="TetoFisico"]
+shape = SubResource("Forma_horizontal")

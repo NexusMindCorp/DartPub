@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/partida.gd" id="1_partida"]
+[ext_resource type="PackedScene" path="res://scenes/levels/sala_dardos.tscn" id="2_sala"]
+[ext_resource type="PackedScene" path="res://scenes/entities/alvo.tscn" id="3_alvo"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud_partida.tscn" id="4_hud"]
+[ext_resource type="Script" path="res://scripts/entities/entrada_arremesso.gd" id="5_entrada"]
+
+[node name="Partida" type="Node3D"]
+script = ExtResource("1_partida")
+
+[node name="Sala" parent="." instance=ExtResource("2_sala")]
+
+[node name="Alvo" parent="." instance=ExtResource("3_alvo")]
+position = Vector3(0, 1.73, 0)
+
+[node name="LinhaLancamento" type="Marker3D" parent="."]
+position = Vector3(0, 0, 2.37)
+
+[node name="Origem" type="Marker3D" parent="LinhaLancamento"]
+position = Vector3(0, 1.46, 0)
+
+[node name="Camera" type="Camera3D" parent="LinhaLancamento"]
+position = Vector3(0, 1.61, 0)
+rotation = Vector3(0.05059, 0, 0)
+current = true
+fov = 24.0
+
+[node name="Entrada" type="Node" parent="."]
+script = ExtResource("5_entrada")
+
+[node name="Dardos" type="Node3D" parent="."]
+
+[node name="HUD" parent="." instance=ExtResource("4_hud")]
+
+[node name="TempoResultado" type="Timer" parent="."]
+one_shot = true
+
+[connection signal="mira_movida" from="Entrada" to="." method="_on_entrada_mira_movida"]
+[connection signal="lancamento_pedido" from="Entrada" to="." method="_on_entrada_lancamento_pedido"]
+[connection signal="reinicio_pedido" from="Entrada" to="." method="reiniciar"]
+[connection signal="timeout" from="TempoResultado" to="." method="_on_tempo_resultado_timeout"]

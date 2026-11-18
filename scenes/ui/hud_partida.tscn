@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud_partida.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scripts/ui/mira_arremesso.gd" id="2_mira"]
+
+[sub_resource type="StyleBoxFlat" id="Painel"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.09, 0.08, 0.1, 0.94)
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Superior" type="PanelContainer" parent="."]
+anchor_right = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Painel")
+
+[node name="Saldos" type="HBoxContainer" parent="Superior"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SaldoUm" type="Label" parent="Superior/Saldos"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 21
+text = "Jogador 1"
+
+[node name="Vez" type="Label" parent="Superior/Saldos"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.72, 0.95, 0.81, 1)
+text = "Vez do jogador"
+horizontal_alignment = 1
+
+[node name="SaldoDois" type="Label" parent="Superior/Saldos"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 21
+text = "Jogador 2"
+horizontal_alignment = 2
+
+[node name="Inferior" type="PanelContainer" parent="."]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Painel")
+
+[node name="Linhas" type="VBoxContainer" parent="Inferior"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Estado" type="HBoxContainer" parent="Inferior/Linhas"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Tentativas" type="Label" parent="Inferior/Linhas/Estado"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Dardos restantes"
+
+[node name="Espaco" type="Control" parent="Inferior/Linhas/Estado"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Foco" type="Label" parent="Inferior/Linhas/Estado"]
+layout_mode = 2
+text = "Foco"
+
+[node name="BarraFoco" type="ProgressBar" parent="Inferior/Linhas/Estado"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(112, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+max_value = 1.0
+step = 0.0
+value = 1.0
+show_percentage = false
+
+[node name="Mensagem" type="Label" parent="Inferior/Linhas"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Sorteando primeiro jogador…"
+
+[node name="Controles" type="Label" parent="Inferior/Linhas"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.77, 0.74, 0.78, 1)
+theme_override_font_sizes/font_size = 14
+text = "Mouse · Mirar     Esquerdo · Lançar     Direito / Espaço · Foco     Esc · Soltar mouse     R · Reiniciar"
+autowrap_mode = 2
+
+[node name="Mira" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_mira")
