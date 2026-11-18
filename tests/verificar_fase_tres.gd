@@ -1,0 +1,149 @@
+extends SceneTree
+
+const CENA_PARTIDA: PackedScene = preload("res://scenes/levels/partida.tscn")
+const CENA_VITORIA: PackedScene = preload("res://scenes/ui/tela_vitoria.tscn")
+const CENA_CREDITOS: PackedScene = preload("res://scenes/ui/creditos.tscn")
+
+var falhas: int = 0
+
+func _initialize() -> void:
+	_executar.call_deferred()
+
+func _executar() -> void:
+	_testar_checkout()
+	await _testar_fluxo_fase_tres()
+	await _testar_f6_telas()
+	if falhas == 0:
+		print("Fase 3 OK. Checkout, apresentações puláveis, placar físico, pausa e telas.")
+	quit(1 if falhas > 0 else 0)
+
+func _testar_checkout() -> void:
+	_verificar(Checkout301.sugerir(170, 3, true) == "T20 · T20 · D25", "170 deveria sugerir T20 · T20 · D25.")
+	_verificar(Checkout301.sugerir(167, 3, true) == "T20 · T19 · D25", "167 deveria sugerir T20 · T19 · D25.")
+	_verificar(Checkout301.sugerir(50, 1, true) == "D25", "50 com 1 dardo deveria sugerir D25.")
+	_verificar(Checkout301.sugerir(40, 1, true) == "D20", "40 com 1 dardo deveria sugerir D20.")
+	_verificar(Checkout301.sugerir(25, 1, true) == "", "25 com 1 dardo não pode fechar em double-out.")
+	_verificar(Checkout301.sugerir(25, 2, true) != "", "25 com 2 dardos deve ter fechamento em double-out.")
+	_verificar(Checkout301.sugerir(25, 1, false) == "S25", "25 sem double-out deve sugerir S25.")
+	_verificar(Checkout301.sugerir(1, 3, true) == "", "Saldo 1 em double-out não tem fechamento.")
+	_verificar(Checkout301.sugerir(1, 1, false) == "S1", "Saldo 1 sem double-out fecha em S1.")
+	_verificar(Checkout301.sugerir(99, 2, true) == "", "99 é impossível em 2 dardos com double-out.")
+	_verificar(Checkout301.sugerir(99, 3, true) != "", "99 deve ter fechamento em 3 dardos.")
+
+	for impossivel: int in [169, 168, 166, 165, 163, 162, 159]:
+		_verificar(Checkout301.sugerir(impossivel, 3, true) == "",
+			"Saldo %d não deveria ter fechamento em double-out." % impossivel)
+
+	for saldo: int in range(2, 171):
+		var sugestao: String = Checkout301.sugerir(saldo, 3, true)
+		if sugestao.is_empty():
+			continue
+		var partes: PackedStringArray = sugestao.split(" · ")
+		var soma: int = 0
+		for parte: String in partes:
+			soma += _valor_alvo(parte)
+		var ultimo: String = partes[partes.size() - 1]
+		_verificar(soma == saldo and ultimo.begins_with("D"),
+			"Checkout inválido para %d: %s (soma=%d)." % [saldo, sugestao, soma])
+
+func _testar_fluxo_fase_tres() -> void:
+	var cor_a: Color = Color("#22c55e")
+	var cor_b: Color = Color("#a855f7")
+	Partida.definir_configuracao([cor_a, cor_b], true)
+	var partida: Partida = CENA_PARTIDA.instantiate() as Partida
+	root.add_child(partida)
+	await process_frame
+	_verificar(Partida.configuracao_pendente.is_empty(), "Configuração pendente deve ter consumo único.")
+	_verificar(partida.cores_jogadores == [cor_a, cor_b], "Partida deveria aplicar as cores escolhidas.")
+
+	partida.mira.amplitude = 0.0
+	partida.tempo_resultado = 0.6
+	partida.tempo_placar = 0.8
+	partida.reiniciar()
+	var primeiro: int = partida.regras.jogador
+
+	# Primeiro dardo: T20 e skip da apresentação
+	await _mirar_e_lancar(partida, Vector2(0, 0.103))
+	for _q: int in range(80):
+		await physics_frame
+		if partida.estado == Partida.Estado.APRESENTACAO_IMPACTO:
+			break
+	_verificar(partida.estado == Partida.Estado.APRESENTACAO_IMPACTO and partida.entrada.modo_apresentacao,
+		"Após impacto deveria entrar em APRESENTACAO_IMPACTO com modo_apresentacao.")
+
+	var dardos_antes_skip: int = partida.dardos.get_child_count()
+	partida.mira.intencao = Vector2(0.15, 0.1)
+	var clique_skip: InputEventMouseButton = InputEventMouseButton.new()
+	clique_skip.button_index = MOUSE_BUTTON_LEFT
+	clique_skip.pressed = true
+	partida.entrada._unhandled_input(clique_skip)
+	_verificar(partida.estado == Partida.Estado.MIRANDO
+		and partida.dardos.get_child_count() == dardos_antes_skip
+		and partida.mira.intencao == Vector2.ZERO,
+		"Pular apresentação com clique deve retomar mira centralizada sem lançar outro dardo.")
+
+	# Segundo e terceiro dardos para fechar turno e abrir placar físico
+	for _i: int in range(2):
+		await _mirar_e_lancar(partida, Vector2(0, 0.103))
+		for _q: int in range(80):
+			await physics_frame
+			if partida.estado == Partida.Estado.APRESENTACAO_IMPACTO:
+				break
+		partida.entrada.pular_pedido.emit()
+		await process_frame
+
+	_verificar(partida.estado == Partida.Estado.PLACAR and partida.dardos.get_child_count() == 0,
+		"Fim de turno deveria entrar em PLACAR e limpar os dardos cravados.")
+	_verificar(partida.placar_fisico.saldo_um.text == str(partida.regras.saldos[0])
+		and partida.placar_fisico.saldo_dois.text == str(partida.regras.saldos[1]),
+		"Placar físico deveria refletir os saldos atuais.")
+
+	# Pular placar troca o jogador exatamente uma vez
+	partida.entrada.pular_pedido.emit()
+	_verificar(partida.estado == Partida.Estado.MIRANDO and partida.regras.jogador == 1 - primeiro,
+		"Pular placar deveria retomar mira com o próximo jogador.")
+
+	# Pausa congela e retoma
+	partida.entrada.pausa_pedida.emit()
+	_verificar(paused and partida.pause_menu.visible, "Esc deveria pausar a árvore e abrir PauseMenu.")
+	partida.pause_menu.continuar_pedido.emit()
+	_verificar(not paused and not partida.pause_menu.visible, "Continuar deveria despausar e fechar PauseMenu.")
+
+	partida.queue_free()
+	await process_frame
+
+func _testar_f6_telas() -> void:
+	var vitoria: TelaVitoria = CENA_VITORIA.instantiate() as TelaVitoria
+	root.add_child(vitoria)
+	await process_frame
+	_verificar(vitoria.titulo_vencedor.text.contains("Jogador"), "TelaVitoria F6 deve carregar dados padrão.")
+	vitoria.queue_free()
+
+	var creditos: Creditos = CENA_CREDITOS.instantiate() as Creditos
+	root.add_child(creditos)
+	await process_frame
+	_verificar(creditos.caminho_retorno == Creditos.CENA_MENU_PADRAO, "Créditos F6 deve apontar retorno ao menu.")
+	creditos.queue_free()
+	await process_frame
+
+func _mirar_e_lancar(partida: Partida, destino: Vector2) -> void:
+	var ponto_global: Vector3 = partida.alvo.to_global(Vector3(destino.x, destino.y, 0.0))
+	var ponto_tela: Vector2 = partida.camera_mira.unproject_position(ponto_global)
+	var deslocamento: Vector2 = (ponto_tela - partida.mira.ponto_no_viewport()) / partida.mira.sensibilidade
+	partida.entrada.mira_movida.emit(deslocamento)
+	await process_frame
+	partida.entrada.lancamento_pedido.emit()
+
+func _valor_alvo(nome: String) -> int:
+	var numero: int = int(nome.substr(1))
+	if nome.begins_with("T"):
+		return numero * 3
+	if nome.begins_with("D"):
+		return numero * 2
+	return numero
+
+func _verificar(condicao: bool, mensagem: String) -> bool:
+	if not condicao:
+		falhas += 1
+		push_error(mensagem)
+	return condicao

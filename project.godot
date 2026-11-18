@@ -11,9 +11,17 @@ config_version=5
 [application]
 
 config/name="DartPub"
-run/main_scene="res://scenes/levels/partida.tscn"
+run/main_scene="res://scenes/ui/menu_principal.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
+
+[autoload]
+
+AudioManager="*res://scripts/autoload/audio_manager.gd"
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
 
 [display]
 

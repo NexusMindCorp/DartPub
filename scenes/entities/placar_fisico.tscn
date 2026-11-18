@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/entities/placar_fisico.gd" id="1_placar"]
+
+[sub_resource type="StandardMaterial3D" id="Material_moldura"]
+albedo_color = Color(0.16, 0.11, 0.08, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_moldura"]
+material = SubResource("Material_moldura")
+size = Vector3(0.9, 0.64, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="Material_quadro"]
+albedo_color = Color(0.08, 0.14, 0.11, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_quadro"]
+material = SubResource("Material_quadro")
+size = Vector3(0.82, 0.56, 0.012)
+
+[node name="PlacarFisico" type="Node3D"]
+script = ExtResource("1_placar")
+
+[node name="Moldura" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_moldura")
+
+[node name="Quadro" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.015)
+mesh = SubResource("Mesh_quadro")
+
+[node name="Titulo" type="Label3D" parent="."]
+position = Vector3(0, 0.21, 0.025)
+pixel_size = 0.0025
+text = "PLACAR — 301"
+font_size = 24
+outline_size = 4
+
+[node name="JogadorUm" type="Label3D" parent="."]
+position = Vector3(-0.2, 0.11, 0.025)
+pixel_size = 0.0025
+modulate = Color(0.23, 0.51, 0.96, 1)
+text = "JOGADOR 1"
+font_size = 20
+outline_size = 4
+
+[node name="SaldoUm" type="Label3D" parent="."]
+position = Vector3(-0.2, -0.01, 0.025)
+pixel_size = 0.0028
+text = "301"
+font_size = 42
+outline_size = 6
+
+[node name="JogadorDois" type="Label3D" parent="."]
+position = Vector3(0.2, 0.11, 0.025)
+pixel_size = 0.0025
+modulate = Color(0.94, 0.27, 0.27, 1)
+text = "JOGADOR 2"
+font_size = 20
+outline_size = 4
+
+[node name="SaldoDois" type="Label3D" parent="."]
+position = Vector3(0.2, -0.01, 0.025)
+pixel_size = 0.0028
+text = "301"
+font_size = 42
+outline_size = 6
+
+[node name="ResumoTurno" type="Label3D" parent="."]
+position = Vector3(0, -0.18, 0.025)
+pixel_size = 0.0022
+text = "Aguardando turno"
+font_size = 18
+outline_size = 4
+autowrap_mode = 2
+width = 340.0

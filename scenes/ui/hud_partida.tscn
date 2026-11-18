@@ -10,6 +10,22 @@ content_margin_right = 18.0
 content_margin_bottom = 10.0
 bg_color = Color(0.09, 0.08, 0.1, 0.94)
 
+[sub_resource type="StyleBoxFlat" id="PainelPopupStyle"]
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+bg_color = Color(0.08, 0.07, 0.1, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.72, 0.95, 0.81, 0.7)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
 
@@ -22,20 +38,29 @@ theme_override_styles/panel = SubResource("Painel")
 [node name="Saldos" type="HBoxContainer" parent="Superior"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="CorUm" type="ColorRect" parent="Superior/Saldos"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.23, 0.51, 0.96, 1)
 
 [node name="SaldoUm" type="Label" parent="Superior/Saldos"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 21
-text = "Jogador 1"
+text = "Jogador 1   301"
 
 [node name="Vez" type="Label" parent="Superior/Saldos"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.72, 0.95, 0.81, 1)
-text = "Vez do jogador"
+text = "Vez do Jogador 1"
 horizontal_alignment = 1
 
 [node name="SaldoDois" type="Label" parent="Superior/Saldos"]
@@ -43,8 +68,50 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 21
-text = "Jogador 2"
+text = "Jogador 2   301"
 horizontal_alignment = 2
+
+[node name="CorDois" type="ColorRect" parent="Superior/Saldos"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.94, 0.27, 0.27, 1)
+
+[node name="PainelPopup" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -180.0
+offset_top = 74.0
+offset_right = 180.0
+offset_bottom = 152.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PainelPopupStyle")
+
+[node name="Caixa" type="VBoxContainer" parent="PainelPopup"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="PopupPontos" type="Label" parent="PainelPopup/Caixa"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "T20 = 60"
+horizontal_alignment = 1
+
+[node name="DicaPular" type="Label" parent="PainelPopup/Caixa"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.77, 0.74, 0.78, 1)
+theme_override_font_sizes/font_size = 13
+text = "Clique ou Espaço para pular"
+horizontal_alignment = 1
 
 [node name="Inferior" type="PanelContainer" parent="."]
 anchor_top = 1.0
@@ -68,12 +135,15 @@ theme_override_constants/separation = 12
 [node name="Tentativas" type="Label" parent="Inferior/Linhas/Estado"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Dardos restantes"
+text = "Dardos restantes: 3"
 
-[node name="Espaco" type="Control" parent="Inferior/Linhas/Estado"]
+[node name="Checkout" type="Label" parent="Inferior/Linhas/Estado"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.85, 0.45, 1)
+text = ""
+horizontal_alignment = 1
 
 [node name="Foco" type="Label" parent="Inferior/Linhas/Estado"]
 layout_mode = 2
@@ -99,7 +169,7 @@ text = "Sorteando primeiro jogador…"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.77, 0.74, 0.78, 1)
 theme_override_font_sizes/font_size = 14
-text = "Mouse · Mirar     Esquerdo · Lançar     Direito / Espaço · Foco     Esc · Soltar mouse     R · Reiniciar"
+text = "Mouse · Mirar     Esquerdo · Lançar / Pular     Direito / Espaço · Foco / Pular     Esc · Pausa     R · Reiniciar"
 autowrap_mode = 2
 
 [node name="Mira" type="Control" parent="."]

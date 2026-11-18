@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/sons_interface.gd" id="1_sons"]
+
+[node name="SonsInterface" type="Node"]
+process_mode = 3
+script = ExtResource("1_sons")
+
+[node name="Selecionar" type="AudioStreamPlayer" parent="."]
+bus = &"UI"
+
+[node name="Confirmar" type="AudioStreamPlayer" parent="."]
+bus = &"UI"

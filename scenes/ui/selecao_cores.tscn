@@ -1,0 +1,140 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/selecao_cores.gd" id="1_selecao"]
+[ext_resource type="PackedScene" path="res://scenes/ui/sons_interface.tscn" id="2_sons"]
+
+[sub_resource type="StyleBoxFlat" id="Painel_selecao"]
+content_margin_left = 30.0
+content_margin_top = 26.0
+content_margin_right = 30.0
+content_margin_bottom = 26.0
+bg_color = Color(0.11, 0.09, 0.12, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.94, 0.68, 0.24, 0.85)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="SelecaoCores" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_selecao")
+
+[node name="Fundo" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.07, 0.08, 1)
+
+[node name="Centro" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="Centro"]
+custom_minimum_size = Vector2(680, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Painel_selecao")
+
+[node name="Conteudo" type="VBoxContainer" parent="Centro/Card"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Titulo" type="Label" parent="Centro/Card/Conteudo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.78, 0.34, 1)
+theme_override_font_sizes/font_size = 30
+text = "ESCOLHA A COR DOS DARDOS"
+horizontal_alignment = 1
+
+[node name="CabecalhoUm" type="HBoxContainer" parent="Centro/Card/Conteudo"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="AmostraUm" type="ColorRect" parent="Centro/Card/Conteudo/CabecalhoUm"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.23, 0.51, 0.96, 1)
+
+[node name="NomeCorUm" type="Label" parent="Centro/Card/Conteudo/CabecalhoUm"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Jogador 1: Azul"
+
+[node name="BotoesUm" type="HBoxContainer" parent="Centro/Card/Conteudo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="CabecalhoDois" type="HBoxContainer" parent="Centro/Card/Conteudo"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="AmostraDois" type="ColorRect" parent="Centro/Card/Conteudo/CabecalhoDois"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.94, 0.27, 0.27, 1)
+
+[node name="NomeCorDois" type="Label" parent="Centro/Card/Conteudo/CabecalhoDois"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Jogador 2: Vermelho"
+
+[node name="BotoesDois" type="HBoxContainer" parent="Centro/Card/Conteudo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Separador" type="HSeparator" parent="Centro/Card/Conteudo"]
+layout_mode = 2
+
+[node name="CheckDoubleOut" type="CheckButton" parent="Centro/Card/Conteudo" groups=["botoes_interface"]]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "Double-Out ativo (fechar com dobro ou bullseye)"
+
+[node name="Acoes" type="HBoxContainer" parent="Centro/Card/Conteudo"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="BotaoVoltar" type="Button" parent="Centro/Card/Conteudo/Acoes" groups=["botoes_interface"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+text = "Voltar"
+
+[node name="BotaoIniciar" type="Button" parent="Centro/Card/Conteudo/Acoes" groups=["botoes_interface"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Iniciar Partida"
+
+[node name="SonsInterface" parent="." instance=ExtResource("2_sons")]
+
+[connection signal="pressed" from="Centro/Card/Conteudo/Acoes/BotaoVoltar" to="." method="_on_voltar_pressed"]
+[connection signal="pressed" from="Centro/Card/Conteudo/Acoes/BotaoIniciar" to="." method="_on_iniciar_pressed"]

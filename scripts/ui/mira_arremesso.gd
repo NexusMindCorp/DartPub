@@ -1,6 +1,7 @@
 class_name MiraArremesso
 extends Control
 
+# --- PARAMETROS CONFIGURAVEIS ---
 @export_range(0.01, 3.0, 0.01) var sensibilidade: float = 0.65
 @export_range(0.0, 30.0, 0.5, "suffix:px") var amplitude: float = 8.0
 @export_range(0.1, 5.0, 0.05, "suffix:Hz") var frequencia: float = 1.15
@@ -10,6 +11,7 @@ extends Control
 @export_range(0.30, 1.0, 0.01) var tamanho_com_foco: float = 0.70
 @export_range(0.01, 1.0, 0.01, "suffix:s") var transicao_foco: float = 0.12
 
+# --- ESTADO ---
 var intencao: Vector2 = Vector2.ZERO
 var ponto_exibido: Vector2 = Vector2.ZERO
 var fase: float = 0.0
@@ -17,6 +19,7 @@ var reserva: float = 0.0
 var efeito_foco: float = 0.0
 var foco_ativo: bool = false
 
+# --- DESENHO E API PUBLICA ---
 func _draw() -> void:
 	var raio: float = raio_reticula * lerpf(1.0, tamanho_com_foco, efeito_foco)
 	var cor: Color = Color.WHITE.lerp(Color("#adf6cc"), efeito_foco)
@@ -24,14 +27,17 @@ func _draw() -> void:
 	draw_arc(ponto_exibido, raio, 0.0, TAU, 32, cor, 1.8, true)
 	draw_circle(ponto_exibido, 1.4, cor, true, -1.0, true)
 
+func centralizar() -> void:
+	intencao = Vector2.ZERO
+	ponto_exibido = size * 0.5
+	queue_redraw()
+
 func restaurar_turno() -> void:
 	reserva = duracao_foco
 	fase = 0.0
 	efeito_foco = 0.0
 	foco_ativo = false
-	intencao = Vector2.ZERO
-	ponto_exibido = size * 0.5
-	queue_redraw()
+	centralizar()
 
 func mover(deslocamento: Vector2) -> void:
 	# A zona é relativa à altura da tela, como o FOV vertical da câmera.

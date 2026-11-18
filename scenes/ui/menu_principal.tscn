@@ -1,0 +1,106 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/menu_principal.gd" id="1_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/sons_interface.tscn" id="2_sons"]
+
+[sub_resource type="StyleBoxFlat" id="Painel_card"]
+content_margin_left = 36.0
+content_margin_top = 32.0
+content_margin_right = 36.0
+content_margin_bottom = 32.0
+bg_color = Color(0.11, 0.09, 0.12, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.94, 0.68, 0.24, 0.85)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="MenuPrincipal" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Fundo" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.07, 0.08, 1)
+
+[node name="Centro" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="Centro"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Painel_card")
+
+[node name="Conteudo" type="VBoxContainer" parent="Centro/Card"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Titulo" type="Label" parent="Centro/Card/Conteudo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.78, 0.34, 1)
+theme_override_font_sizes/font_size = 44
+text = "DART PUB"
+horizontal_alignment = 1
+
+[node name="Subtitulo" type="Label" parent="Centro/Card/Conteudo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.8, 0.84, 1)
+theme_override_font_sizes/font_size = 16
+text = "301 Local · 2 Jogadores"
+horizontal_alignment = 1
+
+[node name="Separador" type="HSeparator" parent="Centro/Card/Conteudo"]
+layout_mode = 2
+
+[node name="BotaoJogar" type="Button" parent="Centro/Card/Conteudo" groups=["botoes_interface"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Jogar"
+
+[node name="BotaoCreditos" type="Button" parent="Centro/Card/Conteudo" groups=["botoes_interface"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Créditos"
+
+[node name="BotaoSair" type="Button" parent="Centro/Card/Conteudo" groups=["botoes_interface"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Sair"
+
+[node name="Dica" type="Label" parent="Centro/Card/Conteudo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.66, 0.72, 1)
+theme_override_font_sizes/font_size = 13
+text = "Use mouse ou teclado (Tab / Enter)"
+horizontal_alignment = 1
+
+[node name="SonsInterface" parent="." instance=ExtResource("2_sons")]
+
+[connection signal="pressed" from="Centro/Card/Conteudo/BotaoJogar" to="." method="_on_jogar_pressed"]
+[connection signal="pressed" from="Centro/Card/Conteudo/BotaoCreditos" to="." method="_on_creditos_pressed"]
+[connection signal="pressed" from="Centro/Card/Conteudo/BotaoSair" to="." method="_on_sair_pressed"]

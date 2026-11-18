@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/creditos.gd" id="1_creditos"]
+[ext_resource type="PackedScene" path="res://scenes/ui/sons_interface.tscn" id="2_sons"]
+
+[sub_resource type="StyleBoxFlat" id="Painel_creditos"]
+content_margin_left = 34.0
+content_margin_top = 28.0
+content_margin_right = 34.0
+content_margin_bottom = 28.0
+bg_color = Color(0.11, 0.09, 0.12, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.94, 0.68, 0.24, 0.85)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="Creditos" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_creditos")
+
+[node name="Fundo" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.07, 0.08, 1)
+
+[node name="Centro" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="Centro"]
+custom_minimum_size = Vector2(620, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Painel_creditos")
+
+[node name="Conteudo" type="VBoxContainer" parent="Centro/Card"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Titulo" type="Label" parent="Centro/Card/Conteudo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.78, 0.34, 1)
+theme_override_font_sizes/font_size = 30
+text = "CRÉDITOS — DART PUB"
+horizontal_alignment = 1
+
+[node name="Corpo" type="Label" parent="Centro/Card/Conteudo"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Desenvolvimento: Gabriel Lineker e Gianlucca Paiva
+Engine e Física: Godot 4.7 (Forward+ / Jolt Physics)
+
+Assets Visuais:
+• Tabuleiro (tabuleiro_prototipo.svg) — Arte vetorial geométrica própria
+• Dardo, sala e placar físico — Primitivas e materiais próprios no Godot
+
+Áudio (inventário completo em .docs/creditos-assets.md):
+• Ambiente de pub (Indoor Bar Piano) — Botanic (OpenGameArt, CC-BY 3.0)
+• Arremesso (Air Whoosh) — pyranostudios (OpenGameArt, CC0 1.0)
+• Impacto, interface e vitória — Kenney (Impact Sounds, Interface Sounds, Music Jingles — CC0 1.0)"
+autowrap_mode = 2
+
+[node name="BotaoVoltar" type="Button" parent="Centro/Card/Conteudo" groups=["botoes_interface"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 42)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Voltar"
+
+[node name="SonsInterface" parent="." instance=ExtResource("2_sons")]
+
+[connection signal="pressed" from="Centro/Card/Conteudo/BotaoVoltar" to="." method="_on_voltar_pressed"]

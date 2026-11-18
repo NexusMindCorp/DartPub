@@ -1,0 +1,122 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="1_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/sons_interface.tscn" id="2_sons"]
+
+[sub_resource type="StyleBoxFlat" id="Painel_pausa"]
+content_margin_left = 30.0
+content_margin_top = 26.0
+content_margin_right = 30.0
+content_margin_bottom = 26.0
+bg_color = Color(0.1, 0.09, 0.12, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.72, 0.95, 0.81, 0.8)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 2
+layer = 10
+script = ExtResource("1_pause")
+
+[node name="Fundo" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.03, 0.04, 0.68)
+
+[node name="Centro" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="Centro"]
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Painel_pausa")
+
+[node name="Conteudo" type="VBoxContainer" parent="Centro/Card"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Titulo" type="Label" parent="Centro/Card/Conteudo"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "PAUSA"
+horizontal_alignment = 1
+
+[node name="Volumes" type="VBoxContainer" parent="Centro/Card/Conteudo"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LabelMaster" type="Label" parent="Centro/Card/Conteudo/Volumes"]
+layout_mode = 2
+text = "Volume Geral"
+
+[node name="SliderMaster" type="HSlider" parent="Centro/Card/Conteudo/Volumes"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="LabelMusica" type="Label" parent="Centro/Card/Conteudo/Volumes"]
+layout_mode = 2
+text = "Música e Ambiente"
+
+[node name="SliderMusica" type="HSlider" parent="Centro/Card/Conteudo/Volumes"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="LabelSFX" type="Label" parent="Centro/Card/Conteudo/Volumes"]
+layout_mode = 2
+text = "Efeitos e Interface"
+
+[node name="SliderSFX" type="HSlider" parent="Centro/Card/Conteudo/Volumes"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="Separador" type="HSeparator" parent="Centro/Card/Conteudo"]
+layout_mode = 2
+
+[node name="BotaoContinuar" type="Button" parent="Centro/Card/Conteudo" groups=["botoes_interface"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Continuar"
+
+[node name="BotaoReiniciar" type="Button" parent="Centro/Card/Conteudo" groups=["botoes_interface"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Reiniciar Partida"
+
+[node name="BotaoMenu" type="Button" parent="Centro/Card/Conteudo" groups=["botoes_interface"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Voltar ao Menu"
+
+[node name="SonsInterface" parent="." instance=ExtResource("2_sons")]
+
+[connection signal="value_changed" from="Centro/Card/Conteudo/Volumes/SliderMaster" to="." method="_on_slider_master_value_changed"]
+[connection signal="value_changed" from="Centro/Card/Conteudo/Volumes/SliderMusica" to="." method="_on_slider_musica_value_changed"]
+[connection signal="value_changed" from="Centro/Card/Conteudo/Volumes/SliderSFX" to="." method="_on_slider_sfx_value_changed"]
+[connection signal="pressed" from="Centro/Card/Conteudo/BotaoContinuar" to="." method="_on_continuar_pressed"]
+[connection signal="pressed" from="Centro/Card/Conteudo/BotaoReiniciar" to="." method="_on_reiniciar_pressed"]
+[connection signal="pressed" from="Centro/Card/Conteudo/BotaoMenu" to="." method="_on_menu_pressed"]
