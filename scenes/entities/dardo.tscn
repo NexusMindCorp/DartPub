@@ -14,19 +14,19 @@ height = 0.025
 
 [sub_resource type="CylinderMesh" id="Mesh_corpo"]
 material = SubResource("Material_metal")
-top_radius = 0.007
-bottom_radius = 0.007
+top_radius = 0.006
+bottom_radius = 0.006
 height = 0.055
 
 [sub_resource type="CylinderMesh" id="Mesh_haste"]
 material = SubResource("Material_corpo")
 top_radius = 0.003
 bottom_radius = 0.003
-height = 0.06
+height = 0.031
 
 [sub_resource type="BoxMesh" id="Mesh_aleta"]
 material = SubResource("Material_corpo")
-size = Vector3(0.045, 0.002, 0.04)
+size = Vector3(0.032, 0.002, 0.026)
 
 [node name="Dardo" type="Node3D"]
 
@@ -46,15 +46,15 @@ rotation = Vector3(-1.5707963, 0, 0)
 mesh = SubResource("Mesh_corpo")
 
 [node name="Haste" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0, 0, 0.03)
+position = Vector3(0, 0, 0.0155)
 rotation = Vector3(-1.5707963, 0, 0)
 mesh = SubResource("Mesh_haste")
 
 [node name="AletaHorizontal" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0, 0, 0.067)
+position = Vector3(0, 0, 0.032)
 mesh = SubResource("Mesh_aleta")
 
 [node name="AletaVertical" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0, 0, 0.067)
+position = Vector3(0, 0, 0.032)
 rotation = Vector3(0, 0, 1.5707963)
 mesh = SubResource("Mesh_aleta")

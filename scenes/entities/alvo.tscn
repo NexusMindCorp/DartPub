@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Texture2D" path="res://assets/models/tabuleiro_prototipo.svg" id="1_tabuleiro"]
+[ext_resource type="Script" path="res://scripts/entities/alvo.gd" id="2_alvo"]
 
 [sub_resource type="StandardMaterial3D" id="Material_face"]
 shading_mode = 0
@@ -20,7 +21,13 @@ top_radius = 0.225
 bottom_radius = 0.225
 height = 0.04
 
-[node name="Alvo" type="Node3D"]
+[sub_resource type="CylinderShape3D" id="Forma_alvo"]
+radius = 0.225
+height = 0.04
+margin = 0.001
+
+[node name="Alvo" type="StaticBody3D"]
+script = ExtResource("2_alvo")
 
 [node name="Face" type="MeshInstance3D" parent="."]
 mesh = SubResource("Mesh_face")
@@ -29,3 +36,8 @@ mesh = SubResource("Mesh_face")
 position = Vector3(0, 0, -0.0205)
 rotation = Vector3(1.5707963, 0, 0)
 mesh = SubResource("Mesh_suporte")
+
+[node name="Colisor" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0, -0.02)
+rotation = Vector3(1.5707963, 0, 0)
+shape = SubResource("Forma_alvo")
