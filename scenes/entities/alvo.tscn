@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/models/tabuleiro_prototipo.svg" id="1_tabuleiro"]
+
+[sub_resource type="StandardMaterial3D" id="Material_face"]
+shading_mode = 0
+albedo_texture = ExtResource("1_tabuleiro")
+transparency = 1
+
+[sub_resource type="QuadMesh" id="Mesh_face"]
+material = SubResource("Material_face")
+size = Vector2(0.45, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="Material_suporte"]
+albedo_color = Color(0.12, 0.09, 0.08, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_suporte"]
+material = SubResource("Material_suporte")
+top_radius = 0.225
+bottom_radius = 0.225
+height = 0.04
+
+[node name="Alvo" type="Node3D"]
+
+[node name="Face" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_face")
+
+[node name="Suporte" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -0.0205)
+rotation = Vector3(1.5707963, 0, 0)
+mesh = SubResource("Mesh_suporte")

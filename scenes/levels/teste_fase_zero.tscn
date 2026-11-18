@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/entities/alvo.tscn" id="1_alvo"]
+[ext_resource type="PackedScene" path="res://scenes/entities/dardo.tscn" id="2_dardo"]
+
+[sub_resource type="Environment" id="Environment_sala"]
+background_mode = 1
+background_color = Color(0.13, 0.12, 0.12, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.91, 0.82, 1)
+ambient_light_energy = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Material_piso"]
+albedo_color = Color(0.27, 0.19, 0.14, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_piso"]
+material = SubResource("Material_piso")
+size = Vector3(5, 0.1, 5.8)
+
+[sub_resource type="StandardMaterial3D" id="Material_parede"]
+albedo_color = Color(0.37, 0.31, 0.29, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_parede"]
+material = SubResource("Material_parede")
+size = Vector3(5, 3, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_teto"]
+material = SubResource("Material_parede")
+size = Vector3(5, 0.1, 5.8)
+
+[sub_resource type="StandardMaterial3D" id="Material_linha"]
+shading_mode = 0
+albedo_color = Color(0.94, 0.76, 0.37, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_linha"]
+material = SubResource("Material_linha")
+size = Vector3(1.2, 0.004, 0.035)
+
+[node name="TesteFaseZero" type="Node3D"]
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_sala")
+
+[node name="Luz" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.7, 0.45, 0)
+light_energy = 0.75
+
+[node name="Sala" type="Node3D" parent="."]
+
+[node name="Piso" type="MeshInstance3D" parent="Sala"]
+position = Vector3(0, -0.05, 2.81)
+mesh = SubResource("Mesh_piso")
+
+[node name="Parede" type="MeshInstance3D" parent="Sala"]
+position = Vector3(0, 1.5, -0.0905)
+mesh = SubResource("Mesh_parede")
+
+[node name="Teto" type="MeshInstance3D" parent="Sala"]
+position = Vector3(0, 3.05, 2.81)
+mesh = SubResource("Mesh_teto")
+
+[node name="Alvo" parent="." instance=ExtResource("1_alvo")]
+position = Vector3(0, 1.73, 0)
+
+[node name="LinhaLancamento" type="Marker3D" parent="."]
+position = Vector3(0, 0, 2.37)
+
+[node name="Faixa" type="MeshInstance3D" parent="LinhaLancamento"]
+position = Vector3(0, 0.003, 0)
+mesh = SubResource("Mesh_linha")
+
+[node name="Dardo" parent="LinhaLancamento" instance=ExtResource("2_dardo")]
+position = Vector3(0, 1.46, 0.08)
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(0, 2.15, 4.65)
+rotation = Vector3(-0.3141593, 0, 0)
+current = true
+fov = 55.0
