@@ -1,21 +1,58 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/entities/placa_neon.tscn" id="1_neon"]
+
 [sub_resource type="Environment" id="Environment_sala"]
 background_mode = 1
-background_color = Color(0.13, 0.12, 0.12, 1)
+background_color = Color(0.11, 0.1, 0.11, 1)
 ambient_light_source = 2
-ambient_light_color = Color(1, 0.91, 0.82, 1)
-ambient_light_energy = 0.5
+ambient_light_color = Color(1, 0.9, 0.8, 1)
+ambient_light_energy = 0.52
+glow_enabled = true
+glow_intensity = 0.65
+glow_bloom = 0.12
+glow_hdr_threshold = 1.15
+
+[sub_resource type="FastNoiseLite" id="Ruido_parede"]
+frequency = 0.045
+
+[sub_resource type="NoiseTexture2D" id="Textura_normal_parede"]
+width = 256
+height = 256
+seamless = true
+as_normal_map = true
+bump_strength = 2.6
+noise = SubResource("Ruido_parede")
+
+[sub_resource type="FastNoiseLite" id="Ruido_piso"]
+seed = 7
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="Textura_normal_piso"]
+width = 256
+height = 256
+seamless = true
+as_normal_map = true
+bump_strength = 3.8
+noise = SubResource("Ruido_piso")
 
 [sub_resource type="StandardMaterial3D" id="Material_piso"]
-albedo_color = Color(0.27, 0.19, 0.14, 1)
+albedo_color = Color(0.24, 0.16, 0.11, 1)
+roughness = 0.85
+normal_enabled = true
+normal_scale = 0.45
+normal_texture = SubResource("Textura_normal_piso")
 
 [sub_resource type="BoxMesh" id="Mesh_piso"]
 material = SubResource("Material_piso")
 size = Vector3(5, 0.1, 5.8)
 
 [sub_resource type="StandardMaterial3D" id="Material_parede"]
-albedo_color = Color(0.37, 0.31, 0.29, 1)
+albedo_color = Color(0.32, 0.26, 0.24, 1)
+roughness = 0.9
+normal_enabled = true
+normal_scale = 0.35
+normal_texture = SubResource("Textura_normal_parede")
 
 [sub_resource type="BoxMesh" id="Mesh_parede"]
 material = SubResource("Material_parede")
@@ -24,6 +61,18 @@ size = Vector3(5, 3, 0.1)
 [sub_resource type="BoxMesh" id="Mesh_teto"]
 material = SubResource("Material_parede")
 size = Vector3(5, 0.1, 5.8)
+
+[sub_resource type="StandardMaterial3D" id="Material_madeira"]
+albedo_color = Color(0.18, 0.12, 0.09, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="Mesh_friso"]
+material = SubResource("Material_madeira")
+size = Vector3(5, 0.06, 0.025)
+
+[sub_resource type="BoxMesh" id="Mesh_coluna_madeira"]
+material = SubResource("Material_madeira")
+size = Vector3(0.08, 3, 0.025)
 
 [sub_resource type="BoxShape3D" id="Forma_horizontal"]
 size = Vector3(5, 0.1, 5.8)
@@ -38,7 +87,8 @@ environment = SubResource("Environment_sala")
 
 [node name="Luz" type="DirectionalLight3D" parent="."]
 rotation = Vector3(-0.7, 0.45, 0)
-light_energy = 0.75
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.72
 
 [node name="Piso" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.05, 2.81)
@@ -51,6 +101,21 @@ mesh = SubResource("Mesh_parede")
 [node name="Teto" type="MeshInstance3D" parent="."]
 position = Vector3(0, 3.05, 2.81)
 mesh = SubResource("Mesh_teto")
+
+[node name="FrisoInferior" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.95, -0.028)
+mesh = SubResource("Mesh_friso")
+
+[node name="ColunaEsquerda" type="MeshInstance3D" parent="."]
+position = Vector3(-1.35, 1.5, -0.028)
+mesh = SubResource("Mesh_coluna_madeira")
+
+[node name="ColunaDireita" type="MeshInstance3D" parent="."]
+position = Vector3(1.85, 1.5, -0.028)
+mesh = SubResource("Mesh_coluna_madeira")
+
+[node name="PlacaNeon" parent="." instance=ExtResource("1_neon")]
+position = Vector3(-0.56, 1.9, -0.028)
 
 [node name="PisoFisico" type="StaticBody3D" parent="." groups=["piso_dardos"]]
 position = Vector3(0, -0.05, 2.81)

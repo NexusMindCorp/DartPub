@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Material_caixa"]
+albedo_color = Color(0.08, 0.07, 0.09, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="Mesh_caixa"]
+material = SubResource("Material_caixa")
+size = Vector3(0.54, 0.16, 0.024)
+
+[sub_resource type="StandardMaterial3D" id="Material_neon_borda"]
+albedo_color = Color(1, 0.55, 0.18, 1)
+emission_enabled = true
+emission = Color(1, 0.45, 0.1, 1)
+emission_energy_multiplier = 2.2
+
+[sub_resource type="BoxMesh" id="Mesh_barra_horizontal"]
+material = SubResource("Material_neon_borda")
+size = Vector3(0.5, 0.009, 0.012)
+
+[sub_resource type="BoxMesh" id="Mesh_barra_vertical"]
+material = SubResource("Material_neon_borda")
+size = Vector3(0.009, 0.125, 0.012)
+
+[node name="PlacaNeon" type="Node3D"]
+
+[node name="Base" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_caixa")
+
+[node name="BordaSuperior" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.062, 0.014)
+mesh = SubResource("Mesh_barra_horizontal")
+
+[node name="BordaInferior" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.062, 0.014)
+mesh = SubResource("Mesh_barra_horizontal")
+
+[node name="BordaEsquerda" type="MeshInstance3D" parent="."]
+position = Vector3(-0.246, 0, 0.014)
+mesh = SubResource("Mesh_barra_vertical")
+
+[node name="BordaDireita" type="MeshInstance3D" parent="."]
+position = Vector3(0.246, 0, 0.014)
+mesh = SubResource("Mesh_barra_vertical")
+
+[node name="Texto" type="Label3D" parent="."]
+position = Vector3(0, 0, 0.018)
+pixel_size = 0.0022
+modulate = Color(1.45, 1.05, 0.48, 1)
+outline_modulate = Color(0.95, 0.35, 0.08, 1)
+text = "DART PUB"
+font_size = 32
+outline_size = 8
+
+[node name="LuzQuente" type="OmniLight3D" parent="."]
+position = Vector3(0, 0, 0.14)
+light_color = Color(1, 0.58, 0.24, 1)
+light_energy = 0.32
+omni_range = 1.6
+omni_attenuation = 1.4

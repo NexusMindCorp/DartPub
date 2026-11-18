@@ -69,7 +69,7 @@ Engine e Física: Godot 4.7 (Forward+ / Jolt Physics)
 
 Assets Visuais:
 • Tabuleiro (tabuleiro_prototipo.svg) — Arte vetorial geométrica própria
-• Dardo, sala e placar físico — Primitivas e materiais próprios no Godot
+• Dardo, sala, placar físico e placa neon — Primitivas e materiais procedurais próprios no Godot
 
 Áudio (inventário completo em .docs/creditos-assets.md):
 • Ambiente de pub (Indoor Bar Piano) — Botanic (OpenGameArt, CC-BY 3.0)
