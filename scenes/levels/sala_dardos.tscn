@@ -111,7 +111,7 @@ position = Vector3(-1.35, 1.5, -0.028)
 mesh = SubResource("Mesh_coluna_madeira")
 
 [node name="ColunaDireita" type="MeshInstance3D" parent="."]
-position = Vector3(1.85, 1.5, -0.028)
+position = Vector3(2.28, 1.5, -0.028)
 mesh = SubResource("Mesh_coluna_madeira")
 
 [node name="PlacaNeon" parent="." instance=ExtResource("1_neon")]

@@ -8,7 +8,13 @@ content_margin_left = 18.0
 content_margin_top = 10.0
 content_margin_right = 18.0
 content_margin_bottom = 10.0
-bg_color = Color(0.09, 0.08, 0.1, 0.94)
+bg_color = Color(0.09, 0.065, 0.054, 0.9)
+border_width_bottom = 1
+border_color = Color(0.72, 0.45, 0.24, 0.75)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
 
 [sub_resource type="StyleBoxFlat" id="PainelPopupStyle"]
 content_margin_left = 24.0
@@ -26,11 +32,28 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
+[sub_resource type="StyleBoxFlat" id="FocoFundo"]
+bg_color = Color(0.25, 0.19, 0.15, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="FocoPreenchimento"]
+bg_color = Color(0.91, 0.64, 0.29, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
 
 [node name="Superior" type="PanelContainer" parent="."]
 anchor_right = 1.0
+offset_left = 22.0
+offset_top = 14.0
+offset_right = -22.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Painel")
@@ -53,14 +76,14 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 21
-text = "Jogador 1   301"
+text = "P1   301"
 
 [node name="Vez" type="Label" parent="Superior/Saldos"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.72, 0.95, 0.81, 1)
-text = "Vez do Jogador 1"
+text = "Vez de P1"
 horizontal_alignment = 1
 
 [node name="SaldoDois" type="Label" parent="Superior/Saldos"]
@@ -68,7 +91,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 21
-text = "Jogador 2   301"
+text = "301   P2"
 horizontal_alignment = 2
 
 [node name="CorDois" type="ColorRect" parent="Superior/Saldos"]
@@ -86,9 +109,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -180.0
-offset_top = 74.0
+offset_top = 78.0
 offset_right = 180.0
-offset_bottom = 152.0
+offset_bottom = 78.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("PainelPopupStyle")
@@ -117,6 +140,9 @@ horizontal_alignment = 1
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 22.0
+offset_right = -22.0
+offset_bottom = -14.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -135,7 +161,7 @@ theme_override_constants/separation = 12
 [node name="Tentativas" type="Label" parent="Inferior/Linhas/Estado"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Dardos restantes: 3"
+text = "Dardos  ●●●"
 
 [node name="Checkout" type="Label" parent="Inferior/Linhas/Estado"]
 unique_name_in_owner = true
@@ -155,6 +181,8 @@ custom_minimum_size = Vector2(112, 12)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
+theme_override_styles/background = SubResource("FocoFundo")
+theme_override_styles/fill = SubResource("FocoPreenchimento")
 max_value = 1.0
 step = 0.0
 value = 1.0
@@ -169,7 +197,7 @@ text = "Sorteando primeiro jogador…"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.77, 0.74, 0.78, 1)
 theme_override_font_sizes/font_size = 14
-text = "Mouse · Mirar     Esquerdo · Lançar / Pular     Direito / Espaço · Foco / Pular     Esc · Pausa     R · Reiniciar"
+text = "Clique  Lançar     Direito / Espaço  Foco     Esc  Pausa     R  Reiniciar"
 autowrap_mode = 2
 
 [node name="Mira" type="Control" parent="."]

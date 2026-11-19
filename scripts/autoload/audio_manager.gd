@@ -29,7 +29,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	player_ambiente = _criar_player("AudioAmbiente", CAMINHO_AMBIENTE, -10.0, &"Ambiente", true)
 	player_musica = _criar_player("AudioMusica", CAMINHO_MUSICA_VITORIA, -6.0, &"Musica", false)
-	player_arremesso = _criar_player("AudioArremesso", CAMINHO_ARREMESSO, -3.0, &"SFX", false)
+	player_arremesso = _criar_player("AudioArremesso", CAMINHO_ARREMESSO, -8.0, &"SFX", false)
 	player_bust = _criar_player("AudioBust", CAMINHO_BUST, -2.0, &"SFX", false)
 	player_vitoria = _criar_player("AudioVitoria", CAMINHO_VITORIA, -2.0, &"SFX", false)
 

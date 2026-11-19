@@ -9,9 +9,9 @@ signal retorno_concluido
 @export_range(10.0, 60.0, 0.5) var fov_voo: float = 20.0
 @export_range(10.0, 60.0, 0.5) var fov_closeup: float = 22.0
 @export_range(15.0, 60.0, 0.5) var fov_placar: float = 34.0
-@export_range(0.05, 1.5, 0.05, "suffix:s") var duracao_retorno: float = 0.18
-@export_range(0.05, 1.5, 0.05, "suffix:s") var duracao_closeup: float = 0.22
-@export_range(0.05, 1.5, 0.05, "suffix:s") var duracao_placar: float = 0.25
+@export_range(0.05, 1.5, 0.05, "suffix:s") var duracao_retorno: float = 0.45
+@export_range(0.05, 1.5, 0.05, "suffix:s") var duracao_closeup: float = 0.48
+@export_range(0.05, 1.5, 0.05, "suffix:s") var duracao_placar: float = 0.7
 
 # --- REFERENCIAS A NODES ---
 @onready var camera: Camera3D = $Camera
@@ -70,7 +70,7 @@ func _on_retorno_finalizado() -> void:
 func _animar_para(destino: Transform3D, fov_destino: float, duracao: float) -> void:
 	tween_ativo = create_tween()
 	tween_ativo.set_parallel(true)
-	tween_ativo.set_ease(Tween.EASE_OUT)
+	tween_ativo.set_ease(Tween.EASE_IN_OUT)
 	tween_ativo.set_trans(Tween.TRANS_CUBIC)
 	tween_ativo.tween_property(camera, "global_transform", destino, duracao)
 	tween_ativo.tween_property(camera, "fov", fov_destino, duracao)

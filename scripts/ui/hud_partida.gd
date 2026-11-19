@@ -2,6 +2,8 @@ class_name HudPartida
 extends CanvasLayer
 
 # --- REFERENCIAS A NODES ---
+@onready var painel_saldos: PanelContainer = $Superior
+@onready var painel_controles: PanelContainer = $Inferior
 @onready var cor_um: ColorRect = %CorUm
 @onready var saldo_um: Label = %SaldoUm
 @onready var vez: Label = %Vez
@@ -21,18 +23,23 @@ func _ready() -> void:
 	mostrar_checkout("")
 
 # --- API PUBLICA ---
-func mostrar_partida(jogador: int, saldos: Array[int], dardos_restantes: int, texto: String) -> void:
+func mostrar_partida(jogador: int, saldos: Array[int], dardos_restantes: int, total_dardos: int, texto: String) -> void:
 	if saldos.size() >= 2:
-		saldo_um.text = "Jogador 1   %d" % saldos[0]
-		saldo_dois.text = "Jogador 2   %d" % saldos[1]
-	vez.text = "Vez do Jogador %d" % (jogador + 1)
-	tentativas.text = "Dardos restantes: %d" % dardos_restantes
+		saldo_um.text = "P1   %03d" % saldos[0]
+		saldo_dois.text = "%03d   P2" % saldos[1]
+	vez.text = "Vez de P%d" % (jogador + 1)
+	tentativas.text = "Dardos  %s%s" % ["●".repeat(dardos_restantes), "○".repeat(maxi(0, total_dardos - dardos_restantes))]
 	mensagem.text = texto
+	mensagem.visible = not texto.is_empty()
 
 func definir_cores(cores: Array[Color]) -> void:
 	if cores.size() >= 2:
 		cor_um.color = cores[0]
 		cor_dois.color = cores[1]
+
+func definir_placar_em_exibicao(ativo: bool) -> void:
+	painel_saldos.visible = not ativo
+	painel_controles.visible = not ativo
 
 func mostrar_foco(reserva: float, duracao: float) -> void:
 	barra_foco.max_value = maxf(duracao, 0.01)
@@ -41,14 +48,13 @@ func mostrar_foco(reserva: float, duracao: float) -> void:
 func mostrar_checkout(texto_checkout: String) -> void:
 	if texto_checkout.is_empty():
 		checkout.text = ""
-		checkout.visible = false
 		return
 	checkout.text = "Fechamento: %s" % texto_checkout
-	checkout.visible = true
 
 func mostrar_popup(titulo: String, subtitulo: String, eh_bust: bool, pode_pular: bool) -> void:
 	popup_pontos.text = titulo if subtitulo.is_empty() else "%s\n%s" % [titulo, subtitulo]
 	popup_pontos.modulate = Color(1.0, 0.45, 0.4, 1.0) if eh_bust else Color(0.95, 0.96, 0.92, 1.0)
+	popup_pontos.visible = not titulo.is_empty() or not subtitulo.is_empty()
 	dica_pular.visible = pode_pular
 	painel_popup.visible = true
 

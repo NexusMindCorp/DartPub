@@ -20,9 +20,9 @@ static var configuracao_pendente: Dictionary = {}
 @export_range(1, 9, 1) var dardos_por_turno: int = 3
 @export var double_out: bool = true
 @export_range(0.1, 1.0, 0.01, "suffix:s") var tempo_voo: float = 0.36
-@export_range(0.05, 3.0, 0.05, "suffix:s") var tempo_resultado: float = 0.75
-@export_range(0.05, 5.0, 0.05, "suffix:s") var tempo_placar: float = 1.65
-@export_range(0.1, 5.0, 0.05, "suffix:s") var tempo_vitoria: float = 1.5
+@export_range(0.05, 3.0, 0.05, "suffix:s") var tempo_resultado: float = 1.35
+@export_range(0.05, 5.0, 0.05, "suffix:s") var tempo_placar: float = 3.2
+@export_range(0.1, 5.0, 0.05, "suffix:s") var tempo_vitoria: float = 2.4
 
 # --- REFERENCIAS A NODES ---
 @onready var alvo: Alvo = $Alvo
@@ -84,6 +84,9 @@ func reiniciar() -> void:
 	if estado == Estado.EM_VOO:
 		return
 	get_tree().paused = false
+	AudioManager.interromper_arremesso()
+	som_cravar.stop()
+	som_quicar.stop()
 	timer_resultado.stop()
 	timer_placar.stop()
 	timer_vitoria.stop()
@@ -97,6 +100,7 @@ func reiniciar() -> void:
 	rig_camera.ir_para_mira(true)
 	hud.definir_cores(cores_jogadores)
 	hud.ocultar_popup()
+	hud.definir_placar_em_exibicao(false)
 	pontos_turno = 0
 	ultimo_efeito = Regras301.Resultado.CONTINUA
 	ultimo_foi_bust = false
@@ -257,23 +261,27 @@ func _on_entrada_pausa_pedida() -> void:
 	if estado == Estado.VITORIA:
 		return
 	get_tree().paused = true
+	AudioManager.pausar_audio_jogo(true)
 	entrada.liberar_mouse()
 	pause_menu.abrir()
 
 func _on_pause_menu_continuar_pedido() -> void:
 	pause_menu.fechar()
 	get_tree().paused = false
+	AudioManager.pausar_audio_jogo(false)
 	entrada.capturar_mouse()
 
 func _on_pause_menu_reiniciar_pedido() -> void:
 	pause_menu.fechar()
 	get_tree().paused = false
+	AudioManager.pausar_audio_jogo(false)
 	estado = Estado.MIRANDO
 	reiniciar()
 
 func _on_pause_menu_menu_pedido() -> void:
 	pause_menu.fechar()
 	get_tree().paused = false
+	AudioManager.pausar_audio_jogo(false)
 	timer_resultado.stop()
 	timer_placar.stop()
 	timer_vitoria.stop()
@@ -300,9 +308,9 @@ func _entrar_placar() -> void:
 	_limpar_dardos()
 	placar_fisico.atualizar_placar(regras.saldos, cores_jogadores, regras.jogador, ultimo_resumo_placar, ultimo_foi_bust)
 	rig_camera.ir_para_placar()
-	hud.mostrar_popup("Placar do Turno", ultimo_resumo_placar, ultimo_foi_bust, true)
-	var duracao: float = minf(tempo_placar, tempo_resultado * 2.0) if tempo_resultado < 0.3 else tempo_placar
-	timer_placar.start(duracao)
+	hud.definir_placar_em_exibicao(true)
+	hud.mostrar_popup("", "", false, true)
+	timer_placar.start(tempo_placar)
 
 func _concluir_troca_turno(imediato: bool) -> void:
 	regras.alternar()
@@ -312,9 +320,8 @@ func _concluir_troca_turno(imediato: bool) -> void:
 
 func _retomar_mira(imediato: bool) -> void:
 	hud.ocultar_popup()
-	var usar_imediato: bool = imediato or tempo_resultado < 0.3
-	retornando_para_mira = not usar_imediato
-	rig_camera.ir_para_mira(usar_imediato)
+	retornando_para_mira = not imediato
+	rig_camera.ir_para_mira(imediato)
 
 func _on_rig_camera_retorno_concluido() -> void:
 	retornando_para_mira = false
@@ -322,6 +329,7 @@ func _on_rig_camera_retorno_concluido() -> void:
 		return
 	entrada.definir_modo_apresentacao(false)
 	estado = Estado.MIRANDO
+	hud.definir_placar_em_exibicao(false)
 	_atualizar_hud()
 
 func _ir_para_vitoria() -> void:
@@ -337,7 +345,8 @@ func _limpar_dardos() -> void:
 		dardo.queue_free()
 
 func _atualizar_hud() -> void:
-	hud.mostrar_partida(regras.jogador, regras.saldos, regras.dardos_restantes, mensagem)
+	var status: String = mensagem if estado == Estado.MIRANDO and mensagem.ends_with("come?a.") else ""
+	hud.mostrar_partida(regras.jogador, regras.saldos, regras.dardos_restantes, dardos_por_turno, status)
 	hud.mostrar_foco(mira.reserva, mira.duracao_foco)
 	if estado == Estado.MIRANDO:
 		var dica: String = Checkout301.sugerir(regras.saldos[regras.jogador], regras.dardos_restantes, regras.double_out)

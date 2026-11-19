@@ -18,7 +18,7 @@ script = ExtResource("1_partida")
 position = Vector3(0, 1.73, 0)
 
 [node name="PlacarFisico" parent="." instance=ExtResource("7_placar")]
-position = Vector3(0.95, 1.73, -0.025)
+position = Vector3(1.69, 1.73, -0.025)
 
 [node name="LinhaLancamento" type="Marker3D" parent="."]
 position = Vector3(0, 0, 2.37)
@@ -40,7 +40,7 @@ position = Vector3(0, 1.61, 2.37)
 rotation = Vector3(0.05059, 0, 0)
 
 [node name="MarcadorPlacar" type="Marker3D" parent="RigCamera"]
-position = Vector3(0.95, 1.73, 1.45)
+position = Vector3(1.69, 1.73, 1.72)
 
 [node name="Entrada" type="Node" parent="."]
 script = ExtResource("5_entrada")

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://assets/ui/fundo_pub.tres" id="3_fundo"]
 [ext_resource type="Script" path="res://scripts/ui/menu_principal.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/sons_interface.tscn" id="2_sons"]
 
@@ -8,7 +9,7 @@ content_margin_left = 36.0
 content_margin_top = 32.0
 content_margin_right = 36.0
 content_margin_bottom = 32.0
-bg_color = Color(0.11, 0.09, 0.12, 0.95)
+bg_color = Color(0.105, 0.079, 0.068, 0.95)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
@@ -28,14 +29,15 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="Fundo" type="ColorRect" parent="."]
+[node name="Fundo" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.08, 0.07, 0.08, 1)
+texture = ExtResource("3_fundo")
+expand_mode = 1
 
 [node name="Centro" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -58,6 +60,8 @@ theme_override_constants/separation = 16
 layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.78, 0.34, 1)
 theme_override_font_sizes/font_size = 44
+theme_override_colors/font_shadow_color = Color(0.56, 0.23, 0.07, 0.85)
+theme_override_constants/shadow_offset_y = 4
 text = "DART PUB"
 horizontal_alignment = 1
 
