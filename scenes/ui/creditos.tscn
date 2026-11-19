@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Theme" path="res://assets/ui/tema_pub.tres" id="4_tema"]
 [ext_resource type="Texture2D" path="res://assets/ui/fundo_pub.tres" id="3_fundo"]
 [ext_resource type="Script" path="res://scripts/ui/creditos.gd" id="1_creditos"]
 [ext_resource type="PackedScene" path="res://scenes/ui/sons_interface.tscn" id="2_sons"]
@@ -21,6 +22,7 @@ corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
 [node name="Creditos" type="Control"]
+theme = ExtResource("4_tema")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -72,11 +74,11 @@ Engine e Física: Godot 4.7 (Forward+ / Jolt Physics)
 Assets Visuais:
 • Ícone Godot Engine — Andrea Calabró (CC BY 4.0)
 • Tabuleiro (tabuleiro_prototipo.svg) — Arte vetorial geométrica própria
-• Dardo, sala, placar físico e placa neon — Primitivas e materiais procedurais próprios no Godot
+• Dardo, sala, marcas da parede, placar físico e placa neon — Primitivas e materiais procedurais próprios no Godot
 
 Áudio (inventário completo em .docs/creditos-assets.md):
 • Ambiente de pub (Indoor Bar Piano) — Botanic (OpenGameArt, CC-BY 3.0)
-• Arremesso — efeito sintetizado para o Dart Pub
+• Arremesso e impacto na parede — efeitos sintetizados para o Dart Pub
 • Impacto, interface e vitória — Kenney (Impact Sounds, Interface Sounds, Music Jingles — CC0 1.0)"
 autowrap_mode = 2
 
