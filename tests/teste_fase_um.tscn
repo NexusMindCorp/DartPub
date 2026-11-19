@@ -1,20 +1,39 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/levels/teste_fase_zero.tscn" id="1_base"]
-[ext_resource type="Script" path="res://scripts/levels/teste_fase_um.gd" id="2_teste"]
+[ext_resource type="PackedScene" path="res://scenes/entities/alvo.tscn" id="1_alvo"]
+[ext_resource type="Script" path="res://tests/teste_fase_um.gd" id="2_teste"]
+[ext_resource type="PackedScene" path="res://scenes/levels/sala_dardos.tscn" id="3_sala"]
 
-[node name="TesteFaseUm" instance=ExtResource("1_base")]
+[sub_resource type="StandardMaterial3D" id="Material_linha"]
+shading_mode = 0
+albedo_color = Color(0.94, 0.76, 0.37, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_linha"]
+material = SubResource("Material_linha")
+size = Vector3(1.2, 0.004, 0.035)
+
+[node name="TesteFaseUm" type="Node3D"]
 script = ExtResource("2_teste")
 
-[node name="Dardo" parent="LinhaLancamento" index="1"]
-visible = false
+[node name="Sala" parent="." instance=ExtResource("3_sala")]
+
+[node name="Alvo" parent="." instance=ExtResource("1_alvo")]
+position = Vector3(0, 1.73, 0)
+
+[node name="LinhaLancamento" type="Marker3D" parent="."]
+position = Vector3(0, 0, 2.37)
+
+[node name="Faixa" type="MeshInstance3D" parent="LinhaLancamento"]
+position = Vector3(0, 0.003, 0)
+mesh = SubResource("Mesh_linha")
 
 [node name="Origem" type="Marker3D" parent="LinhaLancamento"]
 position = Vector3(0, 1.46, 0)
 
-[node name="Camera" parent="." index="3"]
+[node name="Camera" type="Camera3D" parent="."]
 position = Vector3(0.45, 1.88, 2.25)
 rotation = Vector3(-0.12, 0.1974, 0)
+current = true
 fov = 30.0
 
 [node name="Dardos" type="Node3D" parent="."]

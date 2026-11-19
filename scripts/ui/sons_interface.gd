@@ -21,9 +21,6 @@ func _ready() -> void:
 	_habilitar_apos_quadro()
 
 # --- API PUBLICA ---
-func atualizar_botoes() -> void:
-	_configurar_botoes_da_cena()
-
 func tocar_selecao() -> void:
 	if not pode_tocar_som or not is_inside_tree():
 		return

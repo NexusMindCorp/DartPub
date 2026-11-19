@@ -1,9 +1,9 @@
 extends SceneTree
 
 # --- CONSTANTES ---
-const CENA_TESTE: PackedScene = preload("res://scenes/levels/teste_fase_um.tscn")
+const CENA_TESTE: PackedScene = preload("res://tests/teste_fase_um.tscn")
 const CENA_DARDO: PackedScene = preload("res://scenes/entities/dardo_fisico.tscn")
-const CENA_TESTE_SCRIPT = preload("res://scripts/levels/teste_fase_um.gd")
+const CENA_TESTE_SCRIPT = preload("res://tests/teste_fase_um.gd")
 
 # --- ESTADO ---
 var falhas: int = 0
