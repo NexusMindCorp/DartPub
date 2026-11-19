@@ -1,26 +1,33 @@
-extends SceneTree
+extends Node
 
 const CENA: PackedScene = preload("res://scenes/levels/partida.tscn")
-const Partida = preload("res://scripts/levels/partida.gd")
 
 var falhas: int = 0
 
-func _initialize() -> void:
+func _ready() -> void:
+	get_tree().create_timer(30.0).timeout.connect(_on_limite_execucao)
 	_executar.call_deferred()
+
+func _on_limite_execucao() -> void:
+	push_error("A regressão não terminou dentro do limite.")
+	get_tree().quit(1)
 
 func _executar() -> void:
 	_testar_regras()
 	var partida: Partida = CENA.instantiate() as Partida
-	root.add_child(partida)
+	add_child(partida)
 	_testar_foco(partida.mira)
 	partida.mira.amplitude = 0.0
 	partida.tempo_resultado = 0.1
+	partida.tempo_placar = 0.2
 	partida.reiniciar()
-	await _jogar_partida(partida)
-	await _testar_bust_na_partida(partida)
+	_verificar(await _jogar_partida(partida) == true, "Partida de teste interrompida.")
+	_verificar(await _testar_bust_na_partida(partida) == true, "Verificacao de bust interrompida.")
+	partida.queue_free()
+	await get_tree().process_frame
 	if falhas == 0:
 		print("Fase 2 OK. Regras, foco e partida 301 até o double-out.")
-	quit(1 if falhas > 0 else 0)
+	get_tree().quit(1 if falhas > 0 else 0)
 
 func _testar_regras() -> void:
 	var regras: Regras301 = Regras301.new()
@@ -60,14 +67,14 @@ func _testar_foco(mira: MiraArremesso) -> void:
 	_verificar(is_zero_approx(mira.reserva) and not mira.foco_ativo and is_zero_approx(mira.efeito_foco),
 		"Esgotar deveria restaurar a mira normal.")
 
-func _jogar_partida(partida: Partida) -> void:
+func _jogar_partida(partida: Partida) -> Variant:
 	var primeiro: int = partida.regras.jogador
 	var outro: int = 1 - primeiro
 	_verificar(partida.regras.saldos == [301, 301], "Saldos devem começar em 301.")
 	partida.mira.reserva = 0.75
 	for esperado: int in [241, 181, 121]:
 		if not await _lancar(partida, Vector2(0, 0.103)):
-			return
+			return false
 		_verificar(partida.regras.saldos[primeiro] == esperado, "T20 não reduziu o saldo esperado.")
 		if esperado == 241:
 			_verificar(is_equal_approx(partida.mira.reserva, 0.75), "Reserva deveria continuar entre dardos.")
@@ -77,31 +84,32 @@ func _jogar_partida(partida: Partida) -> void:
 
 	for lance: int in range(3):
 		if not await _lancar(partida, Vector2(0.28, 0.0)):
-			return
+			return false
 	_verificar(partida.regras.jogador == primeiro and partida.regras.saldos[outro] == 301,
 		"Três erros deveriam trocar o turno e preservar o saldo.")
 	var indice_sete: int = PontuacaoAlvo.SETORES.find(7)
 	var triplo_sete: Vector2 = Vector2(0, 0.103).rotated(-TAU * float(indice_sete) / 20.0)
 	for destino: Vector2 in [Vector2(0, 0.103), triplo_sete, Vector2(0, 0.166)]:
 		if not await _lancar(partida, destino):
-			return
+			return false
 	if not _verificar(partida.estado == Partida.Estado.VITORIA and partida.regras.saldos[primeiro] == 0,
 			"D20 deveria vencer depois de T20 e T7. Saldo: %d." % partida.regras.saldos[primeiro]):
-		return
+		return false
 	partida.entrada.lancamento_pedido.emit()
 	_verificar(partida.estado == Partida.Estado.VITORIA, "Vitória deve bloquear novos dardos.")
 	partida.entrada.reinicio_pedido.emit()
 	_verificar(partida.estado == Partida.Estado.MIRANDO and partida.regras.saldos == [301, 301]
 		and partida.dardos.get_child_count() == 0 and is_equal_approx(partida.mira.reserva, 1.0),
 		"Reiniciar deveria recompor saldos, alvo e foco.")
+	return true
 
 func _lancar(partida: Partida, destino: Vector2) -> bool:
 	var ponto_global: Vector3 = partida.alvo.to_global(Vector3(destino.x, destino.y, 0.0))
 	var ponto_tela: Vector2 = partida.camera_mira.unproject_position(ponto_global)
 	var deslocamento: Vector2 = (ponto_tela - partida.mira.ponto_no_viewport()) / partida.mira.sensibilidade
 	partida.entrada.mira_movida.emit(deslocamento)
-	await process_frame
-	await process_frame
+	await get_tree().process_frame
+	await get_tree().process_frame
 	_verificar(partida.mira.ponto_no_viewport().distance_to(ponto_tela) <= 1.0,
 		"Retícula deslocada do ponto solicitado.")
 	var dardos_antes: int = partida.dardos.get_child_count()
@@ -112,23 +120,24 @@ func _lancar(partida: Partida, destino: Vector2) -> bool:
 			"Dois cliques deveriam gerar apenas um arremesso durante o voo."):
 		return false
 	for quadro: int in range(260):
-		await physics_frame
+		await get_tree().physics_frame
 		if partida.estado == Partida.Estado.MIRANDO or partida.estado == Partida.Estado.VITORIA:
 			return true
 	return _verificar(false, "Arremesso não resolveu em tempo hábil.")
 
-func _testar_bust_na_partida(partida: Partida) -> void:
+func _testar_bust_na_partida(partida: Partida) -> Variant:
 	partida.pontuacao_inicial = 100
 	partida.reiniciar()
 	var primeiro: int = partida.regras.jogador
 	if not await _lancar(partida, Vector2(0, 0.103)):
-		return
+		return false
 	_verificar(partida.regras.saldos[primeiro] == 40, "T20 deveria reduzir o saldo do turno de teste.")
 	if not await _lancar(partida, Vector2.ZERO):
-		return
+		return false
 	_verificar(partida.regras.saldos[primeiro] == 100 and partida.regras.jogador == 1 - primeiro
 		and partida.regras.dardos_restantes == 3 and partida.dardos.get_child_count() == 0
 		and partida.mensagem.begins_with("Bust:"), "O bust deveria restaurar o saldo, limpar o alvo e trocar o turno.")
+	return true
 
 func _verificar(condicao: bool, mensagem: String) -> bool:
 	if not condicao:
