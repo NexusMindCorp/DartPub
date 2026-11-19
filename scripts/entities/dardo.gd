@@ -6,7 +6,7 @@ enum Estado { PRONTO, EM_VOO, ENCERRANDO, CRAVADO, ERRO }
 
 # --- SINAIS ---
 signal resolvido(resultado: PontuacaoAlvo.Resultado)
-signal quicou(posicao: Vector3)
+signal quicou(posicao: Vector3, na_parede: bool)
 
 # --- PARAMETROS CONFIGURAVEIS ---
 @export_range(0.1, 10.0, 0.05, "suffix:s") var limite_voo: float = 3.0
@@ -33,6 +33,7 @@ func _integrate_forces(fisica: PhysicsDirectBodyState3D) -> void:
 		return
 
 	var tocou_piso: bool = false
+	var tocou_parede: bool = false
 	var teve_contato: bool = false
 	for indice: int in range(fisica.get_contact_count()):
 		var outro: Node = fisica.get_contact_collider_object(indice) as Node
@@ -41,6 +42,7 @@ func _integrate_forces(fisica: PhysicsDirectBodyState3D) -> void:
 		teve_contato = true
 		if outro.is_in_group(&"piso_dardos"):
 			tocou_piso = true
+		tocou_parede = tocou_parede or outro.is_in_group(&"parede_dardos")
 		var forma: int = fisica.get_contact_local_shape(indice)
 		if outro is Alvo and shape_owner_get_owner(shape_find_owner(forma)) == colisor_ponta:
 			var alvo: Alvo = outro as Alvo
@@ -56,7 +58,7 @@ func _integrate_forces(fisica: PhysicsDirectBodyState3D) -> void:
 
 	if teve_contato and not ja_quicou:
 		ja_quicou = true
-		_notificar_quique.call_deferred()
+		_notificar_quique.call_deferred(tocou_parede)
 
 	if tocou_piso:
 		estado = Estado.ENCERRANDO
@@ -130,9 +132,9 @@ func _encerrar_erro() -> void:
 	queue_free()
 	resolvido.emit(PontuacaoAlvo.Resultado.new(0, 0))
 
-func _notificar_quique() -> void:
+func _notificar_quique(na_parede: bool) -> void:
 	if estado == Estado.EM_VOO:
-		quicou.emit(global_position)
+		quicou.emit(global_position, na_parede)
 
 func _on_tempo_limite_timeout() -> void:
 	if estado == Estado.EM_VOO:

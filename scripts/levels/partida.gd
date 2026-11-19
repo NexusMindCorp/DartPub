@@ -9,6 +9,7 @@ const CENA_DARDO: PackedScene = preload("res://scenes/entities/dardo_fisico.tscn
 const CENA_MENU: String = "res://scenes/ui/menu_principal.tscn"
 const CENA_VITORIA: String = "res://scenes/ui/tela_vitoria.tscn"
 const CAMINHO_SOM_CRAVAR: String = "res://assets/sounds/sfx/cravar.ogg"
+const SOM_IMPACTO_PAREDE: AudioStreamWAV = preload("res://assets/sounds/sfx/impacto_parede.wav")
 const CAMINHO_SOM_QUICAR: String = "res://assets/sounds/sfx/quicar.ogg"
 const COOLDOWN_QUICAR_MS: int = 120
 
@@ -20,8 +21,8 @@ static var configuracao_pendente: Dictionary = {}
 @export_range(1, 9, 1) var dardos_por_turno: int = 3
 @export var double_out: bool = true
 @export_range(0.1, 1.0, 0.01, "suffix:s") var tempo_voo: float = 0.36
-@export_range(0.05, 3.0, 0.05, "suffix:s") var tempo_resultado: float = 1.35
-@export_range(0.05, 5.0, 0.05, "suffix:s") var tempo_placar: float = 3.2
+@export_range(0.05, 3.0, 0.05, "suffix:s") var tempo_resultado: float = 1.6
+@export_range(0.05, 5.0, 0.05, "suffix:s") var tempo_placar: float = 3.6
 @export_range(0.1, 5.0, 0.05, "suffix:s") var tempo_vitoria: float = 2.4
 
 # --- REFERENCIAS A NODES ---
@@ -52,6 +53,7 @@ var ultimo_resumo_placar: String = ""
 var ultimo_foi_bust: bool = false
 var retornando_para_mira: bool = false
 var dardo_em_voo: Dardo = null
+var som_quique_padrao: AudioStream
 var ultimo_quicar_ms: int = -999999
 
 # --- API ESTATICA ---
@@ -72,6 +74,7 @@ func _ready() -> void:
 		rig_camera.retorno_concluido.connect(_on_rig_camera_retorno_concluido)
 	_preparar_som_espacial(som_cravar, CAMINHO_SOM_CRAVAR)
 	_preparar_som_espacial(som_quicar, CAMINHO_SOM_QUICAR)
+	som_quique_padrao = som_quicar.stream
 	AudioManager.iniciar_ambiente()
 	reiniciar()
 
@@ -147,13 +150,14 @@ func _on_entrada_lancamento_pedido() -> void:
 	mensagem = "Dardo em voo…"
 	_atualizar_hud()
 
-func _on_dardo_quicou(posicao: Vector3) -> void:
+func _on_dardo_quicou(posicao: Vector3, na_parede: bool) -> void:
 	AudioManager.interromper_arremesso()
 	var agora_ms: int = Time.get_ticks_msec()
 	if agora_ms - ultimo_quicar_ms < COOLDOWN_QUICAR_MS:
 		return
 	ultimo_quicar_ms = agora_ms
-	if som_quicar != null and som_quicar.stream != null and not get_tree().paused:
+	if not get_tree().paused:
+		som_quicar.stream = SOM_IMPACTO_PAREDE if na_parede else som_quique_padrao
 		som_quicar.global_position = posicao
 		som_quicar.play()
 

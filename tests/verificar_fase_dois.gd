@@ -85,6 +85,9 @@ func _jogar_partida(partida: Partida) -> Variant:
 	for lance: int in range(3):
 		if not await _lancar(partida, Vector2(0.28, 0.0)):
 			return false
+		if lance == 0:
+			_verificar(partida.som_quicar.stream == Partida.SOM_IMPACTO_PAREDE,
+				"O contato com a parede deve selecionar seu efeito de impacto.")
 	_verificar(partida.regras.jogador == primeiro and partida.regras.saldos[outro] == 301,
 		"Três erros deveriam trocar o turno e preservar o saldo.")
 	var indice_sete: int = PontuacaoAlvo.SETORES.find(7)
