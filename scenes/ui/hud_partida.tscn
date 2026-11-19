@@ -193,11 +193,6 @@ step = 0.0
 value = 1.0
 show_percentage = false
 
-[node name="Mensagem" type="Label" parent="Inferior/Linhas"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Sorteando primeiro jogador…"
-
 [node name="Controles" type="RichTextLabel" parent="Inferior/Linhas"]
 layout_mode = 2
 mouse_filter = 2
@@ -207,6 +202,20 @@ bbcode_enabled = true
 fit_content = true
 scroll_active = false
 text = "Lançar: [color=#ffda91]Clique esquerdo[/color]     |     Foco: [color=#ffda91]Clique direito / Espaço[/color]     |     Pausa: [color=#ffda91]Esc[/color]     |     Reiniciar: [color=#ffda91]R[/color]"
+
+[node name="PainelSorteio" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+offset_left = 22.0
+offset_top = 76.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PainelPopupStyle")
+
+[node name="AvisoSorteio" type="Label" parent="PainelSorteio"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Sorteio: Jogador 1 começa"
 
 [node name="Mira" type="Control" parent="."]
 anchor_right = 1.0

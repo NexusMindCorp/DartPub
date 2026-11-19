@@ -21,6 +21,7 @@ static var configuracao_pendente: Dictionary = {}
 @export_range(1, 9, 1) var dardos_por_turno: int = 3
 @export var double_out: bool = true
 @export_range(0.1, 1.0, 0.01, "suffix:s") var tempo_voo: float = 0.36
+@export_range(0.5, 5.0, 0.1, "suffix:s") var tempo_aviso_sorteio: float = 2.5
 @export_range(0.05, 3.0, 0.05, "suffix:s") var tempo_resultado: float = 1.6
 @export_range(0.05, 5.0, 0.05, "suffix:s") var tempo_placar: float = 3.6
 @export_range(0.1, 5.0, 0.05, "suffix:s") var tempo_vitoria: float = 2.4
@@ -36,6 +37,7 @@ static var configuracao_pendente: Dictionary = {}
 @onready var hud: HudPartida = $HUD
 @onready var mira: MiraArremesso = $HUD/Mira
 @onready var pause_menu: PauseMenu = $PauseMenu
+@onready var timer_sorteio: Timer = $TempoSorteio
 @onready var timer_resultado: Timer = $TempoResultado
 @onready var timer_placar: Timer = $TempoPlacar
 @onready var timer_vitoria: Timer = $TempoVitoria
@@ -110,10 +112,11 @@ func reiniciar() -> void:
 	ultimo_resumo_placar = "Início da partida"
 	placar_fisico.atualizar_placar(regras.saldos, cores_jogadores, regras.jogador, ultimo_resumo_placar, false)
 	estado = Estado.MIRANDO
-	mensagem = "Jogador %d começa." % (regras.jogador + 1)
+	hud.mostrar_sorteio(regras.jogador)
+	timer_sorteio.start(tempo_aviso_sorteio)
 	_atualizar_hud()
 
-# --- CALLBACKS DE ENTRADA E FLUXO ---
+# --- ENTRADA E DISPARO ---
 func _on_entrada_mira_movida(deslocamento: Vector2) -> void:
 	if estado == Estado.MIRANDO:
 		mira.mover(deslocamento)
@@ -139,6 +142,8 @@ func _on_entrada_lancamento_pedido() -> void:
 		push_error("Não foi possível iniciar o lançamento da partida.")
 		return
 
+	timer_sorteio.stop()
+	hud.ocultar_sorteio()
 	dardo_em_voo = dardo
 	dardo.resolvido.connect(_on_dardo_resolvido, CONNECT_ONE_SHOT)
 	dardo.quicou.connect(_on_dardo_quicou)
@@ -150,6 +155,7 @@ func _on_entrada_lancamento_pedido() -> void:
 	mensagem = "Dardo em voo…"
 	_atualizar_hud()
 
+# --- CONTATOS E RESULTADO DO DARDO ---
 func _on_dardo_quicou(posicao: Vector3, na_parede: bool) -> void:
 	AudioManager.interromper_arremesso()
 	var agora_ms: int = Time.get_ticks_msec()
@@ -225,6 +231,10 @@ func _on_dardo_resolvido(resultado: PontuacaoAlvo.Resultado) -> void:
 	_atualizar_hud()
 	timer_resultado.start(tempo_resultado)
 
+# --- TEMPORIZADORES DE APRESENTACAO ---
+func _on_tempo_sorteio_timeout() -> void:
+	hud.ocultar_sorteio()
+
 func _on_tempo_resultado_timeout() -> void:
 	if estado != Estado.APRESENTACAO_IMPACTO:
 		return
@@ -242,6 +252,7 @@ func _on_tempo_vitoria_timeout() -> void:
 	if estado == Estado.VITORIA:
 		_ir_para_vitoria()
 
+# --- ATALHOS E PAUSA ---
 func _on_entrada_pular_pedido() -> void:
 	if retornando_para_mira:
 		_retomar_mira(true)
@@ -297,7 +308,7 @@ func _on_pause_menu_menu_pedido() -> void:
 	AudioManager.parar_todos()
 	get_tree().change_scene_to_file(CENA_MENU)
 
-# --- AUXILIARES / SCAFFOLDING F6 ---
+# --- CONFIGURACAO DE AUDIO ESPACIAL ---
 func _preparar_som_espacial(player: AudioStreamPlayer3D, caminho: String) -> void:
 	if player == null or not ResourceLoader.exists(caminho):
 		return
@@ -307,6 +318,7 @@ func _preparar_som_espacial(player: AudioStreamPlayer3D, caminho: String) -> voi
 	elif stream_carregado is AudioStreamWAV:
 		(stream_carregado as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_DISABLED
 	player.stream = stream_carregado
+# --- PLACAR E TROCA DE TURNO ---
 func _entrar_placar() -> void:
 	estado = Estado.PLACAR
 	_limpar_dardos()
@@ -336,6 +348,7 @@ func _on_rig_camera_retorno_concluido() -> void:
 	hud.definir_placar_em_exibicao(false)
 	_atualizar_hud()
 
+# --- ENCERRAMENTO DA PARTIDA ---
 func _ir_para_vitoria() -> void:
 	entrada.definir_modo_apresentacao(false)
 	entrada.liberar_mouse()
@@ -343,14 +356,14 @@ func _ir_para_vitoria() -> void:
 	TelaVitoria.definir_resultado(regras.jogador, regras.saldos, cores_jogadores, regras.double_out)
 	get_tree().change_scene_to_file(CENA_VITORIA)
 
+# --- SINCRONIZACAO DO CENARIO E HUD ---
 func _limpar_dardos() -> void:
 	for dardo: Node in dardos.get_children():
 		dardos.remove_child(dardo)
 		dardo.queue_free()
 
 func _atualizar_hud() -> void:
-	var status: String = mensagem if estado == Estado.MIRANDO and mensagem.ends_with("come?a.") else ""
-	hud.mostrar_partida(regras.jogador, regras.saldos, regras.dardos_restantes, dardos_por_turno, status)
+	hud.mostrar_partida(regras.jogador, regras.saldos, regras.dardos_restantes, dardos_por_turno)
 	hud.mostrar_foco(mira.reserva, mira.duracao_foco)
 	if estado == Estado.MIRANDO:
 		var dica: String = Checkout301.sugerir(regras.saldos[regras.jogador], regras.dardos_restantes, regras.double_out)
@@ -358,6 +371,7 @@ func _atualizar_hud() -> void:
 	else:
 		hud.mostrar_checkout("")
 
+# --- CONFIGURACAO DA PARTIDA E PREVIA F6 ---
 func _aplicar_configuracao(dados: Dictionary) -> void:
 	var cores: Array = dados.get("cores", []) as Array
 	if cores.size() >= 2:

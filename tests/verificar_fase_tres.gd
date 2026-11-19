@@ -1,12 +1,15 @@
 extends Node
 
+# --- CONSTANTES ---
 const CENA_PARTIDA: PackedScene = preload("res://scenes/levels/partida.tscn")
 const CENA_VITORIA: PackedScene = preload("res://scenes/ui/tela_vitoria.tscn")
 const CENA_CORES: PackedScene = preload("res://scenes/ui/selecao_cores.tscn")
 const CENA_CREDITOS: PackedScene = preload("res://scenes/ui/creditos.tscn")
 
+# --- ESTADO ---
 var falhas: int = 0
 
+# --- INICIALIZACAO E EXECUCAO ---
 func _ready() -> void:
 	get_tree().create_timer(30.0).timeout.connect(_on_limite_execucao)
 	_executar.call_deferred()
@@ -68,10 +71,18 @@ func _testar_fluxo_fase_tres() -> Variant:
 	partida.reiniciar()
 	var primeiro: int = partida.regras.jogador
 	_verificar_cor_da_vez(partida.hud, partida.cores_jogadores[primeiro])
+	_verificar(partida.hud.painel_sorteio.visible
+		and partida.hud.aviso_sorteio.text.contains("Jogador %d" % (primeiro + 1)),
+		"O painel de sorteio deve identificar o primeiro jogador.")
+	await get_tree().create_timer(partida.tempo_aviso_sorteio + 0.1).timeout
+	_verificar(not partida.hud.painel_sorteio.visible, "O aviso deve desaparecer ao terminar o tempo.")
+	partida.reiniciar()
+	primeiro = partida.regras.jogador
 	_verificar_enquadramento(partida, false)
 
 	# Primeiro dardo: T20 e skip da apresentação
 	await _mirar_e_lancar(partida, Vector2(0, 0.103))
+	_verificar(not partida.hud.painel_sorteio.visible, "Arremessar deve recolher o aviso.")
 	for _q: int in range(80):
 		await get_tree().physics_frame
 		if partida.estado == Partida.Estado.APRESENTACAO_IMPACTO:
@@ -126,8 +137,12 @@ func _testar_fluxo_fase_tres() -> Variant:
 	# Pausa congela e retoma
 	partida.entrada.pausa_pedida.emit()
 	_verificar(get_tree().paused and partida.pause_menu.visible, "Esc deveria pausar a árvore e abrir PauseMenu.")
+	_verificar(AudioManager.player_ambiente.stream_paused and AudioManager.player_trilha_pub.stream_paused,
+		"As duas camadas do pub devem pausar juntas.")
 	_verificar(AudioManager.audio_pausado, "O som da partida deve pausar no mesmo quadro.")
 	partida.pause_menu.continuar_pedido.emit()
+	_verificar(not AudioManager.player_ambiente.stream_paused and not AudioManager.player_trilha_pub.stream_paused,
+		"As duas camadas do pub devem retomar juntas.")
 	_verificar(not AudioManager.audio_pausado, "O som da partida deve retomar no mesmo quadro.")
 	_verificar(not get_tree().paused and not partida.pause_menu.visible, "Continuar deveria despausar e fechar PauseMenu.")
 
@@ -207,6 +222,7 @@ func _valor_alvo(nome: String) -> int:
 		return numero * 2
 	return numero
 
+# --- ASSERCOES ---
 func _verificar(condicao: bool, mensagem: String) -> bool:
 	if not condicao:
 		falhas += 1

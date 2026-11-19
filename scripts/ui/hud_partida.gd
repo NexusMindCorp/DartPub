@@ -12,7 +12,8 @@ extends CanvasLayer
 @onready var tentativas: Label = %Tentativas
 @onready var checkout: Label = %Checkout
 @onready var barra_foco: ProgressBar = %BarraFoco
-@onready var mensagem: Label = %Mensagem
+@onready var painel_sorteio: PanelContainer = %PainelSorteio
+@onready var aviso_sorteio: Label = %AvisoSorteio
 @onready var painel_popup: PanelContainer = %PainelPopup
 @onready var popup_pontos: Label = %PopupPontos
 @onready var dica_pular: Label = %DicaPular
@@ -23,7 +24,7 @@ func _ready() -> void:
 	mostrar_checkout("")
 
 # --- API PUBLICA ---
-func mostrar_partida(jogador: int, saldos: Array[int], dardos_restantes: int, total_dardos: int, texto: String) -> void:
+func mostrar_partida(jogador: int, saldos: Array[int], dardos_restantes: int, total_dardos: int) -> void:
 	if saldos.size() >= 2:
 		saldo_um.text = "P1   %03d" % saldos[0]
 		saldo_dois.text = "%03d   P2" % saldos[1]
@@ -32,8 +33,7 @@ func mostrar_partida(jogador: int, saldos: Array[int], dardos_restantes: int, to
 	vez.add_theme_color_override(&"font_color", cor_da_vez)
 	tentativas.add_theme_color_override(&"font_color", cor_da_vez)
 	tentativas.text = ("%s%s" % ["● ".repeat(dardos_restantes), "○ ".repeat(maxi(0, total_dardos - dardos_restantes))]).strip_edges()
-	mensagem.text = texto
-	mensagem.visible = not texto.is_empty()
+
 
 func definir_cores(cores: Array[Color]) -> void:
 	if cores.size() >= 2:
@@ -44,6 +44,16 @@ func definir_placar_em_exibicao(ativo: bool) -> void:
 	painel_saldos.visible = not ativo
 	painel_controles.visible = not ativo
 
+# --- AVISO DE SORTEIO ---
+func mostrar_sorteio(jogador: int) -> void:
+	aviso_sorteio.text = "Sorteio: Jogador %d começa" % (jogador + 1)
+	aviso_sorteio.add_theme_color_override(&"font_color", cor_um.color if jogador == 0 else cor_dois.color)
+	painel_sorteio.show()
+
+func ocultar_sorteio() -> void:
+	painel_sorteio.hide()
+
+# --- FOCO E CHECKOUT ---
 func mostrar_foco(reserva: float, duracao: float) -> void:
 	barra_foco.max_value = maxf(duracao, 0.01)
 	barra_foco.value = clampf(reserva, 0.0, barra_foco.max_value)
@@ -54,6 +64,7 @@ func mostrar_checkout(texto_checkout: String) -> void:
 		return
 	checkout.text = "Fechamento: %s" % texto_checkout
 
+# --- RESULTADO DO DARDO ---
 func mostrar_popup(titulo: String, subtitulo: String, eh_bust: bool, pode_pular: bool) -> void:
 	popup_pontos.text = titulo if subtitulo.is_empty() else "%s\n%s" % [titulo, subtitulo]
 	popup_pontos.modulate = Color(1.0, 0.45, 0.4, 1.0) if eh_bust else Color(0.95, 0.96, 0.92, 1.0)
