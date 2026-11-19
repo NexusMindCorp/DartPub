@@ -114,11 +114,26 @@ alignment = 1
 [node name="Separador" type="HSeparator" parent="Centro/Card/Conteudo"]
 layout_mode = 2
 
-[node name="CheckDoubleOut" type="CheckButton" parent="Centro/Card/Conteudo" groups=["botoes_interface"]]
+[node name="RegraFechamento" type="HBoxContainer" parent="Centro/Card/Conteudo"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="DescricaoDoubleOut" type="Label" parent="Centro/Card/Conteudo/RegraFechamento"]
 unique_name_in_owner = true
 layout_mode = 2
-button_pressed = true
-text = "Double-Out ativo (fechar com dobro ou bullseye)"
+size_flags_horizontal = 3
+text = "Double Out: fechar com dobro ou bullseye"
+
+[node name="SeletorDoubleOut" type="OptionButton" parent="Centro/Card/Conteudo/RegraFechamento" groups=["botoes_interface"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(192, 44)
+layout_mode = 2
+item_count = 2
+selected = 0
+popup/item_0/text = "Ativado"
+popup/item_0/id = 0
+popup/item_1/text = "Desativado"
+popup/item_1/id = 1
 
 [node name="Acoes" type="HBoxContainer" parent="Centro/Card/Conteudo"]
 layout_mode = 2
@@ -142,3 +157,4 @@ text = "Iniciar Partida"
 
 [connection signal="pressed" from="Centro/Card/Conteudo/Acoes/BotaoVoltar" to="." method="_on_voltar_pressed"]
 [connection signal="pressed" from="Centro/Card/Conteudo/Acoes/BotaoIniciar" to="." method="_on_iniciar_pressed"]
+[connection signal="item_selected" from="Centro/Card/Conteudo/RegraFechamento/SeletorDoubleOut" to="." method="_on_double_out_selecionado"]

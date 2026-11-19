@@ -28,7 +28,10 @@ func mostrar_partida(jogador: int, saldos: Array[int], dardos_restantes: int, to
 		saldo_um.text = "P1   %03d" % saldos[0]
 		saldo_dois.text = "%03d   P2" % saldos[1]
 	vez.text = "Vez de P%d" % (jogador + 1)
-	tentativas.text = "Dardos  %s%s" % ["●".repeat(dardos_restantes), "○".repeat(maxi(0, total_dardos - dardos_restantes))]
+	var cor_da_vez: Color = cor_um.color if jogador == 0 else cor_dois.color
+	vez.add_theme_color_override(&"font_color", cor_da_vez)
+	tentativas.add_theme_color_override(&"font_color", cor_da_vez)
+	tentativas.text = ("%s%s" % ["● ".repeat(dardos_restantes), "○ ".repeat(maxi(0, total_dardos - dardos_restantes))]).strip_edges()
 	mensagem.text = texto
 	mensagem.visible = not texto.is_empty()
 

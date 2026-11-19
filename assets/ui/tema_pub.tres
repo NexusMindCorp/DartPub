@@ -1,6 +1,8 @@
 [gd_resource type="Theme" format=3]
 
 [sub_resource type="StyleBoxFlat" id="normal"]
+content_margin_left = 10.0
+content_margin_right = 10.0
 bg_color = Color(0.23, 0.14, 0.095, 1)
 border_width_left = 1
 border_width_top = 1
@@ -13,6 +15,8 @@ corner_radius_bottom_right = 7
 corner_radius_bottom_left = 7
 
 [sub_resource type="StyleBoxFlat" id="hover"]
+content_margin_left = 10.0
+content_margin_right = 10.0
 bg_color = Color(0.35, 0.21, 0.12, 1)
 border_width_left = 1
 border_width_top = 1
@@ -25,6 +29,8 @@ corner_radius_bottom_right = 7
 corner_radius_bottom_left = 7
 
 [sub_resource type="StyleBoxFlat" id="pressed"]
+content_margin_left = 10.0
+content_margin_right = 10.0
 bg_color = Color(0.17, 0.097, 0.06, 1)
 border_width_left = 1
 border_width_top = 1
@@ -37,6 +43,8 @@ corner_radius_bottom_right = 7
 corner_radius_bottom_left = 7
 
 [sub_resource type="StyleBoxFlat" id="disabled"]
+content_margin_left = 10.0
+content_margin_right = 10.0
 bg_color = Color(0.15, 0.115, 0.094, 1)
 border_width_left = 1
 border_width_top = 1
@@ -68,3 +76,12 @@ Button/styles/hover = SubResource("hover")
 Button/styles/pressed = SubResource("pressed")
 Button/styles/disabled = SubResource("disabled")
 Button/styles/focus = SubResource("focus")
+OptionButton/styles/normal = SubResource("normal")
+OptionButton/styles/hover = SubResource("hover")
+OptionButton/styles/pressed = SubResource("pressed")
+OptionButton/styles/disabled = SubResource("disabled")
+OptionButton/styles/focus = SubResource("focus")
+PopupMenu/styles/panel = SubResource("normal")
+PopupMenu/styles/hover = SubResource("hover")
+PopupMenu/colors/font_color = Color(1, 0.94, 0.87, 1)
+PopupMenu/colors/font_hover_color = Color(1, 0.94, 0.87, 1)

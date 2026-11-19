@@ -1,6 +1,9 @@
 class_name MiraArremesso
 extends Control
 
+# --- CONSTANTES ---
+const COR_FOCO: Color = Color(1.0, 0.85, 0.52, 0.85)
+
 # --- PARAMETROS CONFIGURAVEIS ---
 @export_range(0.01, 3.0, 0.01) var sensibilidade: float = 0.65
 @export_range(0.0, 30.0, 0.5, "suffix:px") var amplitude: float = 8.0
@@ -22,10 +25,13 @@ var foco_ativo: bool = false
 # --- DESENHO E API PUBLICA ---
 func _draw() -> void:
 	var raio: float = raio_reticula * lerpf(1.0, tamanho_com_foco, efeito_foco)
-	var cor: Color = Color.WHITE.lerp(Color("#adf6cc"), efeito_foco)
-	draw_arc(ponto_exibido, raio, 0.0, TAU, 32, Color("#171419"), 4.0, true)
-	draw_arc(ponto_exibido, raio, 0.0, TAU, 32, cor, 1.8, true)
-	draw_circle(ponto_exibido, 1.4, cor, true, -1.0, true)
+	var cor: Color = Color.WHITE.lerp(COR_FOCO, efeito_foco)
+	var largura_contorno: float = lerpf(4.0, 2.6, efeito_foco)
+	var largura_anel: float = lerpf(1.8, 1.2, efeito_foco)
+	var raio_ponto: float = lerpf(1.4, 0.9, efeito_foco)
+	draw_arc(ponto_exibido, raio, 0.0, TAU, 32, Color("#171419"), largura_contorno, true)
+	draw_arc(ponto_exibido, raio, 0.0, TAU, 32, cor, largura_anel, true)
+	draw_circle(ponto_exibido, raio_ponto, cor, true, -1.0, true)
 
 func centralizar() -> void:
 	intencao = Vector2.ZERO

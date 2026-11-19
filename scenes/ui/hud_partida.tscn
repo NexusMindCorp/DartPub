@@ -21,12 +21,12 @@ content_margin_left = 24.0
 content_margin_top = 14.0
 content_margin_right = 24.0
 content_margin_bottom = 14.0
-bg_color = Color(0.08, 0.07, 0.1, 0.92)
+bg_color = Color(0.105, 0.079, 0.068, 0.94)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.72, 0.95, 0.81, 0.7)
+border_color = Color(0.94, 0.68, 0.24, 0.85)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
@@ -82,7 +82,7 @@ text = "P1   301"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.72, 0.95, 0.81, 1)
+theme_override_colors/font_color = Color(0.23, 0.51, 0.96, 1)
 text = "Vez de P1"
 horizontal_alignment = 1
 
@@ -158,10 +158,15 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 
+[node name="RotuloDardos" type="Label" parent="Inferior/Linhas/Estado"]
+layout_mode = 2
+text = "Dardos"
+
 [node name="Tentativas" type="Label" parent="Inferior/Linhas/Estado"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Dardos  ●●●"
+theme_override_colors/font_color = Color(0.23, 0.51, 0.96, 1)
+text = "● ● ●"
 
 [node name="Checkout" type="Label" parent="Inferior/Linhas/Estado"]
 unique_name_in_owner = true
@@ -193,12 +198,15 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Sorteando primeiro jogador…"
 
-[node name="Controles" type="Label" parent="Inferior/Linhas"]
+[node name="Controles" type="RichTextLabel" parent="Inferior/Linhas"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.77, 0.74, 0.78, 1)
-theme_override_font_sizes/font_size = 14
-text = "Clique  Lançar     Direito / Espaço  Foco     Esc  Pausa     R  Reiniciar"
-autowrap_mode = 2
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.86, 0.82, 0.78, 1)
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+text = "Lançar: [color=#ffda91]Clique esquerdo[/color]     |     Foco: [color=#ffda91]Clique direito / Espaço[/color]     |     Pausa: [color=#ffda91]Esc[/color]     |     Reiniciar: [color=#ffda91]R[/color]"
 
 [node name="Mira" type="Control" parent="."]
 anchor_right = 1.0

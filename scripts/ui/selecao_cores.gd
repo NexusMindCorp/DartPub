@@ -18,7 +18,8 @@ const OPCOES_CORES: Array[Dictionary] = [
 @onready var nome_cor_um: Label = %NomeCorUm
 @onready var amostra_dois: ColorRect = %AmostraDois
 @onready var nome_cor_dois: Label = %NomeCorDois
-@onready var check_double_out: CheckButton = %CheckDoubleOut
+@onready var seletor_double_out: OptionButton = %SeletorDoubleOut
+@onready var descricao_double_out: Label = %DescricaoDoubleOut
 @onready var botao_iniciar: Button = %BotaoIniciar
 @onready var botao_voltar: Button = %BotaoVoltar
 @onready var botoes_um_container: HBoxContainer = %BotoesUm
@@ -38,6 +39,7 @@ func _ready() -> void:
 	_popular_paleta(botoes_um_container, botoes_um, 0)
 	_popular_paleta(botoes_dois_container, botoes_dois, 1)
 	_atualizar_visual()
+	_on_double_out_selecionado(seletor_double_out.selected)
 	botao_iniciar.grab_focus()
 
 # --- CALLBACKS ---
@@ -54,10 +56,13 @@ func _on_cor_selecionada(jogador: int, indice: int) -> void:
 		sons.tocar_selecao()
 	_atualizar_visual()
 
+func _on_double_out_selecionado(indice: int) -> void:
+	descricao_double_out.text = "Double Out: fechar com dobro ou bullseye" if indice == 0 else "Double Out: fechar zerando o saldo"
+
 func _on_iniciar_pressed() -> void:
 	var cor_um: Color = OPCOES_CORES[indice_um]["cor"] as Color
 	var cor_dois: Color = OPCOES_CORES[indice_dois]["cor"] as Color
-	Partida.definir_configuracao([cor_um, cor_dois], check_double_out.button_pressed)
+	Partida.definir_configuracao([cor_um, cor_dois], seletor_double_out.selected == 0)
 	_transicionar_para(CENA_PARTIDA)
 
 func _on_voltar_pressed() -> void:
