@@ -201,7 +201,8 @@ func _testar_f6_telas() -> Variant:
 	var creditos: Creditos = CENA_CREDITOS.instantiate() as Creditos
 	add_child(creditos)
 	await get_tree().process_frame
-	_verificar(creditos.caminho_retorno == Creditos.CENA_MENU_PADRAO, "Créditos F6 deve apontar retorno ao menu.")
+	_verificar(creditos.botao_voltar.has_focus() and not creditos.botao_voltar.disabled,
+		"Créditos F6 deve habilitar e focar o botão Voltar.")
 	creditos.queue_free()
 	await get_tree().process_frame
 	return true

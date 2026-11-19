@@ -23,7 +23,6 @@ func _on_jogar_pressed() -> void:
 	_transicionar_para(CENA_SELECAO)
 
 func _on_creditos_pressed() -> void:
-	Creditos.definir_retorno("res://scenes/ui/menu_principal.tscn")
 	_transicionar_para(CENA_CREDITOS)
 
 func _on_sair_pressed() -> void:
