@@ -1,14 +1,17 @@
 extends SceneTree
 
+# --- CONSTANTES ---
 const CENA_TESTE: PackedScene = preload("res://scenes/levels/teste_fase_um.tscn")
 const CENA_DARDO: PackedScene = preload("res://scenes/entities/dardo_fisico.tscn")
 const CENA_TESTE_SCRIPT = preload("res://scripts/levels/teste_fase_um.gd")
 
+# --- ESTADO ---
 var falhas: int = 0
 var resultados: Array[PontuacaoAlvo.Resultado] = []
 var contatos: Array[int] = []
 var maior_desvio: float = 0.0
 
+# --- INICIALIZACAO E EXECUCAO ---
 func _initialize() -> void:
 	_executar.call_deferred()
 
@@ -125,6 +128,7 @@ func _on_resolvido(resultado: PontuacaoAlvo.Resultado) -> void:
 func _on_contato(corpo: Node) -> void:
 	contatos.append(corpo.get_instance_id())
 
+# --- ASSERCOES ---
 func _verificar(condicao: bool, erro: String) -> bool:
 	if not condicao:
 		falhas += 1

@@ -37,6 +37,7 @@ func _on_voltar_pressed() -> void:
 func _carregar_dados_padrao_teste() -> void:
 	caminho_retorno = CENA_MENU_PADRAO
 
+# --- TROCA DE CENA ---
 func _transicionar_para(caminho_cena: String) -> void:
 	botao_voltar.disabled = true
 	if sons != null:

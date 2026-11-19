@@ -1,6 +1,7 @@
 class_name PontuacaoAlvo
 extends RefCounted
 
+# --- RESULTADO DA PONTUACAO ---
 class Resultado:
 	extends RefCounted
 
@@ -15,10 +16,12 @@ class Resultado:
 		pontos = numero * fator
 		vale_dobro = fator == 2
 
+# --- CONSTANTES ---
 const SETORES: Array[int] = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5]
 const TOLERANCIA_RELATIVA_RAIO_QUADRADO: float = 0.0000002
 const TOLERANCIA_SETOR: float = 0.0000001
 
+# --- API PUBLICA ---
 static func classificar(ponto: Vector2, raio_duplo: float) -> Resultado:
 	# A arte usa 170 mm como raio externo do duplo. Escalar os demais anéis com ele.
 	var escala: float = raio_duplo / 0.170
@@ -40,5 +43,6 @@ static func classificar(ponto: Vector2, raio_duplo: float) -> Resultado:
 		return Resultado.new(setor, 3)
 	return Resultado.new(setor, 1)
 
+# --- AUXILIARES GEOMETRICOS ---
 static func _dentro(raio_quadrado: float, limite: float) -> bool:
 	return raio_quadrado <= limite * limite * (1.0 + TOLERANCIA_RELATIVA_RAIO_QUADRADO)

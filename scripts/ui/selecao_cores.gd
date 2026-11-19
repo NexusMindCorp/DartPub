@@ -59,6 +59,7 @@ func _on_cor_selecionada(jogador: int, indice: int) -> void:
 func _on_double_out_selecionado(indice: int) -> void:
 	descricao_double_out.text = "Double Out: fechar com dobro ou bullseye" if indice == 0 else "Double Out: fechar zerando o saldo"
 
+# --- NAVEGACAO ---
 func _on_iniciar_pressed() -> void:
 	var cor_um: Color = OPCOES_CORES[indice_um]["cor"] as Color
 	var cor_dois: Color = OPCOES_CORES[indice_dois]["cor"] as Color
@@ -97,6 +98,7 @@ func _criar_estilo_cor(cor: Color, destacado: bool) -> StyleBoxFlat:
 	estilo.set_corner_radius_all(6)
 	return estilo
 
+# --- ATUALIZACAO DAS AMOSTRAS ---
 func _atualizar_visual() -> void:
 	var info_um: Dictionary = OPCOES_CORES[indice_um]
 	var info_dois: Dictionary = OPCOES_CORES[indice_dois]
@@ -109,6 +111,7 @@ func _atualizar_visual() -> void:
 		botoes_um[i].disabled = (i == indice_um)
 		botoes_dois[i].disabled = (i == indice_dois)
 
+# --- TROCA DE CENA ---
 func _transicionar_para(caminho_cena: String) -> void:
 	botao_iniciar.disabled = true
 	botao_voltar.disabled = true

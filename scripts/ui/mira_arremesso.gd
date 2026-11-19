@@ -22,7 +22,7 @@ var reserva: float = 0.0
 var efeito_foco: float = 0.0
 var foco_ativo: bool = false
 
-# --- DESENHO E API PUBLICA ---
+# --- DESENHO DA RETICULA ---
 func _draw() -> void:
 	var raio: float = raio_reticula * lerpf(1.0, tamanho_com_foco, efeito_foco)
 	var cor: Color = Color.WHITE.lerp(COR_FOCO, efeito_foco)
@@ -33,6 +33,7 @@ func _draw() -> void:
 	draw_arc(ponto_exibido, raio, 0.0, TAU, 32, cor, largura_anel, true)
 	draw_circle(ponto_exibido, raio_ponto, cor, true, -1.0, true)
 
+# --- API PUBLICA ---
 func centralizar() -> void:
 	intencao = Vector2.ZERO
 	ponto_exibido = size * 0.5
@@ -52,6 +53,7 @@ func mover(deslocamento: Vector2) -> void:
 	var limite: Vector2 = Vector2(minf(0.37, size.x * 0.44 / altura), 0.32)
 	intencao = intencao.clamp(-limite, limite)
 
+# --- ATUALIZACAO DO FOCO E DA RETICULA ---
 func atualizar(delta: float, mirando: bool, pediu_foco: bool) -> void:
 	visible = mirando
 	foco_ativo = mirando and pediu_foco and reserva > 0.0

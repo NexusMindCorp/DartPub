@@ -54,6 +54,7 @@ func _habilitar_apos_quadro() -> void:
 		_configurar_botoes_da_cena()
 		pode_tocar_som = true
 
+# --- VINCULACAO DOS BOTOES ---
 func _configurar_botoes_da_cena() -> void:
 	var botoes: Array[Node] = get_tree().get_nodes_in_group(&"botoes_interface")
 	var raiz_cena: Node = get_parent()

@@ -61,6 +61,7 @@ func _on_menu_pressed() -> void:
 	if is_inside_tree():
 		menu_pedido.emit()
 
+# --- CONTROLES DE VOLUME ---
 func _on_slider_master_value_changed(valor: float) -> void:
 	AudioManager.definir_volume_bus(&"Master", valor)
 

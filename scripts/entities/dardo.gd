@@ -95,6 +95,7 @@ func lancar(origem: Vector3, destino: Vector3, duracao: float) -> bool:
 	tempo_limite.start(limite_voo)
 	return true
 
+# --- VISUAL DO DARDO ---
 func definir_cor(cor: Color) -> void:
 	if not is_node_ready() or haste == null:
 		return
@@ -115,6 +116,7 @@ func _posicionar_ponta(posicao: Vector3, direcao: Vector3) -> void:
 	var orientacao: Basis = Basis.looking_at(direcao, acima)
 	global_transform = Transform3D(orientacao, posicao - orientacao * ponta.position)
 
+# --- RESOLUCAO DO CONTATO ---
 func _cravar(contato: Vector3, direcao: Vector3, resultado: PontuacaoAlvo.Resultado) -> void:
 	freeze = true
 	linear_velocity = Vector3.ZERO

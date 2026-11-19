@@ -54,6 +54,7 @@ static func sugerir(saldo: int, dardos_restantes: int, double_out: bool) -> Stri
 
 	return ""
 
+# --- ROTULOS DE PONTUACAO ---
 static func formatar_alvo(setor: int, multiplicador: int) -> String:
 	if setor <= 0 or multiplicador <= 0:
 		return "Sem pontos"

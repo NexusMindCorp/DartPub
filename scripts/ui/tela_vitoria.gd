@@ -78,6 +78,7 @@ func _carregar_dados_padrao_teste() -> void:
 		"double_out": true
 	})
 
+# --- TROCA DE CENA ---
 func _transicionar_para(caminho_cena: String) -> void:
 	botao_jogar_novamente.disabled = true
 	botao_novo_jogo.disabled = true

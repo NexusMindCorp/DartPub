@@ -1,8 +1,10 @@
 class_name Regras301
 extends RefCounted
 
+# --- ENUMS DE RESULTADO ---
 enum Resultado { CONTINUA, FIM_DOS_DARDOS, BUST_ESTOURO, BUST_UM, BUST_SEM_DOBRO, VITORIA }
 
+# --- ESTADO ---
 var saldos: Array[int] = [0, 0]
 var jogador: int = 0
 var dardos_restantes: int = 0
@@ -10,6 +12,7 @@ var saldo_inicio_turno: int = 0
 var dardos_por_turno: int = 0
 var double_out: bool = true
 
+# --- API PUBLICA ---
 func iniciar(pontuacao: int, quantidade: int, exigir_dobro: bool, primeiro: int) -> void:
 	saldos = [pontuacao, pontuacao]
 	dardos_por_turno = quantidade
@@ -36,6 +39,7 @@ func registrar(pontos: int, vale_dobro: bool) -> Resultado:
 func alternar() -> void:
 	_iniciar_turno(1 - jogador)
 
+# --- AUXILIARES DO TURNO ---
 func _iniciar_turno(indice: int) -> void:
 	jogador = indice
 	saldo_inicio_turno = saldos[jogador]

@@ -1,5 +1,6 @@
 extends Node3D
 
+# --- CONSTANTES ---
 const CENA_DARDO: PackedScene = preload("res://scenes/entities/dardo_fisico.tscn")
 const DESTINOS: Array[Vector2] = [
 	Vector2.ZERO, Vector2(0, 0.011), Vector2(0, 0.103),
@@ -8,15 +9,19 @@ const DESTINOS: Array[Vector2] = [
 const TECLAS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6]
 const ROTULOS: Array[String] = ["Bull interno", "Bull externo", "T20", "D20", "Moldura", "Parede"]
 
+# --- PARAMETROS CONFIGURAVEIS ---
 @export_range(0.1, 1.0, 0.01, "suffix:s") var tempo_voo: float = 0.36
 
+# --- REFERENCIAS A NODES ---
 @onready var alvo: Alvo = $Alvo
 @onready var origem: Marker3D = $LinhaLancamento/Origem
 @onready var dardos: Node3D = $Dardos
 @onready var mensagem: Label = $Interface/Painel/Margens/Conteudo/Mensagem
 
+# --- ESTADO ---
 var lancamento_ativo: bool = false
 
+# --- ENTRADA DE TESTE F6 ---
 func _unhandled_key_input(evento: InputEvent) -> void:
 	var tecla: InputEventKey = evento as InputEventKey
 	if tecla == null or not tecla.pressed or tecla.echo or lancamento_ativo:
@@ -30,6 +35,7 @@ func _unhandled_key_input(evento: InputEvent) -> void:
 		lancar_caso(caso)
 		get_viewport().set_input_as_handled()
 
+# --- API PUBLICA ---
 func lancar_caso(caso: int) -> Dardo:
 	if lancamento_ativo or caso < 0 or caso >= DESTINOS.size():
 		return null
@@ -55,6 +61,7 @@ func limpar_dardos() -> void:
 		dardo.queue_free()
 	mensagem.text = "Aguardando lançamento."
 
+# --- RESULTADO DO TESTE ---
 func _on_dardo_resolvido(resultado: PontuacaoAlvo.Resultado, rotulo: String) -> void:
 	lancamento_ativo = false
 	mensagem.text = "%s · %d pontos" % [rotulo, resultado.pontos]

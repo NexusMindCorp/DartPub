@@ -1,9 +1,12 @@
 extends Node
 
+# --- CONSTANTES ---
 const CENA: PackedScene = preload("res://scenes/levels/partida.tscn")
 
+# --- ESTADO ---
 var falhas: int = 0
 
+# --- INICIALIZACAO E EXECUCAO ---
 func _ready() -> void:
 	get_tree().create_timer(30.0).timeout.connect(_on_limite_execucao)
 	_executar.call_deferred()
@@ -142,6 +145,7 @@ func _testar_bust_na_partida(partida: Partida) -> Variant:
 		and partida.mensagem.begins_with("Bust:"), "O bust deveria restaurar o saldo, limpar o alvo e trocar o turno.")
 	return true
 
+# --- ASSERCOES ---
 func _verificar(condicao: bool, mensagem: String) -> bool:
 	if not condicao:
 		falhas += 1
