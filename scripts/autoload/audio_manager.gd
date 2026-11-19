@@ -2,6 +2,8 @@ extends Node
 
 # --- CONSTANTES ---
 const CAMINHO_AMBIENTE: String = "res://assets/sounds/ambience/pub_ambiente.ogg"
+const CAMINHO_TRILHA_PUB: String = "res://assets/sounds/music/pub_funk.mp3"
+const VOLUME_AMBIENTE_DB: float = -8.0
 const CAMINHO_MUSICA_VITORIA: String = "res://assets/sounds/music/vitoria.ogg"
 const CAMINHO_ARREMESSO: String = "res://assets/sounds/sfx/arremesso.wav"
 const CAMINHO_BUST: String = "res://assets/sounds/sfx/bust.wav"
@@ -9,6 +11,7 @@ const CAMINHO_VITORIA: String = "res://assets/sounds/sfx/vitoria.wav"
 
 # --- ESTADO ---
 var player_ambiente: AudioStreamPlayer = null
+var player_trilha_pub: AudioStreamPlayer = null
 var player_musica: AudioStreamPlayer = null
 var player_arremesso: AudioStreamPlayer = null
 var player_bust: AudioStreamPlayer = null
@@ -27,7 +30,8 @@ var tween_ducking: Tween = null
 # --- INICIALIZACAO E LOOP ---
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	player_ambiente = _criar_player("AudioAmbiente", CAMINHO_AMBIENTE, -10.0, &"Ambiente", true)
+	player_ambiente = _criar_player("AudioAmbiente", CAMINHO_AMBIENTE, VOLUME_AMBIENTE_DB, &"Ambiente", true)
+	player_trilha_pub = _criar_player("TrilhaPub", CAMINHO_TRILHA_PUB, -22.0, &"Musica", true)
 	player_musica = _criar_player("AudioMusica", CAMINHO_MUSICA_VITORIA, -6.0, &"Musica", false)
 	player_arremesso = _criar_player("AudioArremesso", CAMINHO_ARREMESSO, -8.0, &"SFX", false)
 	player_bust = _criar_player("AudioBust", CAMINHO_BUST, -2.0, &"SFX", false)
@@ -38,14 +42,20 @@ func _process(_delta: float) -> void:
 	if pausado_agora != audio_pausado:
 		pausar_audio_jogo(pausado_agora)
 
-# --- API PUBLICA ---
+# --- AMBIENTE E TRILHA DO PUB ---
 func iniciar_ambiente() -> void:
-	if player_ambiente != null and player_ambiente.stream != null and not player_ambiente.playing:
-		player_ambiente.play()
+	for player: AudioStreamPlayer in [player_ambiente, player_trilha_pub]:
+		if player.stream != null and not player.playing:
+			_tocar_player(player)
 
 func parar_ambiente() -> void:
-	if player_ambiente != null and player_ambiente.playing:
-		player_ambiente.stop()
+	if tween_ducking != null and tween_ducking.is_valid():
+		tween_ducking.kill()
+	player_ambiente.volume_db = VOLUME_AMBIENTE_DB
+	player_ambiente.stop()
+	player_trilha_pub.stop()
+
+# --- EFEITOS E VITORIA ---
 
 func tocar_musica_vitoria() -> void:
 	if player_musica != null and player_musica.stream != null and not player_musica.playing:
@@ -71,10 +81,12 @@ func tocar_vitoria() -> void:
 	_aplicar_ducking()
 
 func parar_todos() -> void:
+	parar_ambiente()
 	for player: AudioStreamPlayer in todos_players:
 		if is_instance_valid(player):
 			player.stop()
 
+# --- PAUSA E CONTROLES DE VOLUME ---
 func pausar_audio_jogo(pausar: bool) -> void:
 	audio_pausado = pausar
 	_aplicar_estado_bus(&"SFX")
@@ -117,6 +129,8 @@ func _criar_player(nome: String, caminho: String, volume_db: float, barramento: 
 		var stream_carregado: AudioStream = load(caminho) as AudioStream
 		if stream_carregado is AudioStreamOggVorbis:
 			(stream_carregado as AudioStreamOggVorbis).loop = loop_ativo
+		elif stream_carregado is AudioStreamMP3:
+			(stream_carregado as AudioStreamMP3).loop = loop_ativo
 		elif stream_carregado is AudioStreamWAV:
 			(stream_carregado as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD if loop_ativo else AudioStreamWAV.LOOP_DISABLED
 		player.stream = stream_carregado
@@ -134,6 +148,6 @@ func _aplicar_ducking() -> void:
 	if tween_ducking != null and tween_ducking.is_valid():
 		tween_ducking.kill()
 	tween_ducking = create_tween()
-	tween_ducking.tween_property(player_ambiente, "volume_db", -16.0, 0.12)
+	tween_ducking.tween_property(player_ambiente, "volume_db", VOLUME_AMBIENTE_DB - 6.0, 0.12)
 	tween_ducking.tween_interval(0.9)
-	tween_ducking.tween_property(player_ambiente, "volume_db", -10.0, 0.4)
+	tween_ducking.tween_property(player_ambiente, "volume_db", VOLUME_AMBIENTE_DB, 0.4)
