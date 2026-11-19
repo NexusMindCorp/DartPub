@@ -132,18 +132,29 @@ func _lancar(partida: Partida, destino: Vector2) -> bool:
 	return _verificar(false, "Arremesso não resolveu em tempo hábil.")
 
 func _testar_bust_na_partida(partida: Partida) -> Variant:
-	partida.pontuacao_inicial = 100
+	var prosseguiu: bool = await _conferir_bust(partida, 100, [Vector2(0, 0.103), Vector2.ZERO],
+		Regras301.Resultado.BUST_ESTOURO, "BUST: estourou o saldo!")
+	if not prosseguiu:
+		return false
+	prosseguiu = await _conferir_bust(partida, 61, [Vector2(0, 0.103)],
+		Regras301.Resultado.BUST_UM, "BUST: restou 1 (double-out).")
+	if not prosseguiu:
+		return false
+	return await _conferir_bust(partida, 25, [Vector2(0, 0.011)],
+		Regras301.Resultado.BUST_SEM_DOBRO, "BUST: fechou sem dobro.")
+
+func _conferir_bust(partida: Partida, saldo: int, destinos: Array[Vector2],
+		efeito: Regras301.Resultado, resumo: String) -> bool:
+	partida.pontuacao_inicial = saldo
 	partida.reiniciar()
 	var primeiro: int = partida.regras.jogador
-	if not await _lancar(partida, Vector2(0, 0.103)):
-		return false
-	_verificar(partida.regras.saldos[primeiro] == 40, "T20 deveria reduzir o saldo do turno de teste.")
-	if not await _lancar(partida, Vector2.ZERO):
-		return false
-	_verificar(partida.regras.saldos[primeiro] == 100 and partida.regras.jogador == 1 - primeiro
+	for destino: Vector2 in destinos:
+		if not await _lancar(partida, destino):
+			return false
+	return _verificar(partida.regras.saldos[primeiro] == saldo and partida.regras.jogador == 1 - primeiro
 		and partida.regras.dardos_restantes == 3 and partida.dardos.get_child_count() == 0
-		and partida.mensagem.begins_with("Bust:"), "O bust deveria restaurar o saldo, limpar o alvo e trocar o turno.")
-	return true
+		and partida.ultimo_foi_bust and partida.ultimo_efeito == efeito and partida.ultimo_resumo_placar == resumo,
+		"O bust deve restaurar o saldo, limpar o alvo e trocar o turno. Esperado: %s" % resumo)
 
 # --- ASSERCOES ---
 func _verificar(condicao: bool, mensagem: String) -> bool:

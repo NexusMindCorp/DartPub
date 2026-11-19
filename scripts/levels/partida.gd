@@ -13,6 +13,12 @@ const SOM_IMPACTO_PAREDE: AudioStreamWAV = preload("res://assets/sounds/sfx/impa
 const CAMINHO_SOM_QUICAR: String = "res://assets/sounds/sfx/quicar.ogg"
 const COOLDOWN_QUICAR_MS: int = 120
 
+const RESUMOS_BUST: Dictionary[int, String] = {
+	Regras301.Resultado.BUST_ESTOURO: "BUST: estourou o saldo!",
+	Regras301.Resultado.BUST_UM: "BUST: restou 1 (double-out).",
+	Regras301.Resultado.BUST_SEM_DOBRO: "BUST: fechou sem dobro.",
+}
+
 # --- TRANSPORTE ESTATICO ENTRE CENAS ---
 static var configuracao_pendente: Dictionary = {}
 
@@ -47,7 +53,6 @@ static var configuracao_pendente: Dictionary = {}
 # --- ESTADO ---
 var regras: Regras301 = Regras301.new()
 var estado: Estado = Estado.MIRANDO
-var mensagem: String = ""
 var cores_jogadores: Array[Color] = [Color("#3b82f6"), Color("#ef4444")]
 var pontos_turno: int = 0
 var ultimo_efeito: Regras301.Resultado = Regras301.Resultado.CONTINUA
@@ -152,7 +157,6 @@ func _on_entrada_lancamento_pedido() -> void:
 	estado = Estado.EM_VOO
 	entrada.definir_modo_apresentacao(false)
 	mira.atualizar(0.0, false, false)
-	mensagem = "Dardo em voo…"
 	_atualizar_hud()
 
 # --- CONTATOS E RESULTADO DO DARDO ---
@@ -184,18 +188,16 @@ func _on_dardo_resolvido(resultado: PontuacaoAlvo.Resultado) -> void:
 	ultimo_efeito = efeito
 	var rotulo: String = Checkout301.formatar_alvo(resultado.setor, resultado.multiplicador)
 	var titulo_popup: String = "%s = %d" % [rotulo, resultado.pontos] if resultado.pontos > 0 else "Sem pontos"
-	mensagem = "%d pontos." % resultado.pontos if resultado.pontos > 0 else "Sem pontos."
 	ultimo_foi_bust = false
 
 	match efeito:
 		Regras301.Resultado.VITORIA:
 			estado = Estado.VITORIA
 			AudioManager.tocar_vitoria()
-			mensagem = "%s Jogador %d venceu!" % [mensagem, regras.jogador + 1]
 			ultimo_resumo_placar = "Jogador %d venceu!" % (regras.jogador + 1)
 			entrada.definir_modo_apresentacao(true)
 			rig_camera.focar_impacto(ponto_foco, acertou_alvo)
-			hud.mostrar_popup(titulo_popup, "Jogador %d venceu!" % (regras.jogador + 1), false, true)
+			hud.mostrar_popup(titulo_popup, ultimo_resumo_placar, false, true)
 			_atualizar_hud()
 			timer_vitoria.start(tempo_vitoria)
 			return
@@ -205,23 +207,10 @@ func _on_dardo_resolvido(resultado: PontuacaoAlvo.Resultado) -> void:
 		Regras301.Resultado.FIM_DOS_DARDOS:
 			pontos_turno += resultado.pontos
 			ultimo_resumo_placar = "Jogador %d fez %d pts no turno" % [regras.jogador + 1, pontos_turno]
-		Regras301.Resultado.BUST_ESTOURO:
+		Regras301.Resultado.BUST_ESTOURO, Regras301.Resultado.BUST_UM, Regras301.Resultado.BUST_SEM_DOBRO:
 			AudioManager.tocar_bust()
 			ultimo_foi_bust = true
-			mensagem = "Bust: passou de zero. Saldo do início do turno restaurado."
-			ultimo_resumo_placar = "BUST: estourou o saldo!"
-			titulo_popup = "BUST!"
-		Regras301.Resultado.BUST_UM:
-			AudioManager.tocar_bust()
-			ultimo_foi_bust = true
-			mensagem = "Bust: restou 1. Saldo do início do turno restaurado."
-			ultimo_resumo_placar = "BUST: restou 1 (double-out)."
-			titulo_popup = "BUST!"
-		Regras301.Resultado.BUST_SEM_DOBRO:
-			AudioManager.tocar_bust()
-			ultimo_foi_bust = true
-			mensagem = "Bust: zerou sem dobro. Saldo do início do turno restaurado."
-			ultimo_resumo_placar = "BUST: fechou sem dobro."
+			ultimo_resumo_placar = RESUMOS_BUST[efeito]
 			titulo_popup = "BUST!"
 
 	estado = Estado.APRESENTACAO_IMPACTO
