@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Theme" path="res://assets/ui/tema_pub.tres" id="4_tema"]
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="1_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/sons_interface.tscn" id="2_sons"]
 
@@ -33,6 +34,7 @@ grow_vertical = 2
 color = Color(0.03, 0.03, 0.04, 0.68)
 
 [node name="Centro" type="CenterContainer" parent="."]
+theme = ExtResource("4_tema")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

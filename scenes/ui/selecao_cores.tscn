@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Theme" path="res://assets/ui/tema_pub.tres" id="4_tema"]
 [ext_resource type="Texture2D" path="res://assets/ui/fundo_pub.tres" id="3_fundo"]
 [ext_resource type="Script" path="res://scripts/ui/selecao_cores.gd" id="1_selecao"]
 [ext_resource type="PackedScene" path="res://scenes/ui/sons_interface.tscn" id="2_sons"]
@@ -21,6 +22,7 @@ corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
 [node name="SelecaoCores" type="Control"]
+theme = ExtResource("4_tema")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
