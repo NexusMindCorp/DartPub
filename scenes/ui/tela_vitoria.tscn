@@ -15,7 +15,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.72, 0.95, 0.81, 0.85)
+border_color = Color(0.94, 0.68, 0.24, 0.85)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
@@ -58,48 +58,80 @@ theme_override_styles/panel = SubResource("Painel_vitoria")
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="FaixaVencedor" type="ColorRect" parent="Centro/Card/Conteudo"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 10)
+[node name="FaixaSuperior" type="ColorRect" parent="Centro/Card/Conteudo"]
+custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
-color = Color(0.23, 0.51, 0.96, 1)
+color = Color(0.94, 0.68, 0.24, 0.85)
 
 [node name="TituloVencedor" type="Label" parent="Centro/Card/Conteudo"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.85, 0.42, 1)
+theme_override_colors/font_color = Color(0.23, 0.51, 0.96, 1)
 theme_override_font_sizes/font_size = 34
 text = "Jogador 1 Venceu!"
 horizontal_alignment = 1
 
-[node name="ResumoSaldos" type="Label" parent="Centro/Card/Conteudo"]
-unique_name_in_owner = true
+[node name="TituloPlacar" type="Label" parent="Centro/Card/Conteudo"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Placar final — Jogador 1: 0 | Jogador 2: 72"
+theme_override_colors/font_color = Color(0.85, 0.78, 0.71, 1)
+theme_override_font_sizes/font_size = 16
+text = "Placar final"
 horizontal_alignment = 1
 
-[node name="Separador" type="HSeparator" parent="Centro/Card/Conteudo"]
+[node name="Placar" type="HBoxContainer" parent="Centro/Card/Conteudo"]
 layout_mode = 2
+theme_override_constants/separation = 30
+
+[node name="JogadorUm" type="VBoxContainer" parent="Centro/Card/Conteudo/Placar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Nome" type="Label" parent="Centro/Card/Conteudo/Placar/JogadorUm"]
+layout_mode = 2
+text = "Jogador 1"
+horizontal_alignment = 1
+
+[node name="SaldoFinalUm" type="Label" parent="Centro/Card/Conteudo/Placar/JogadorUm"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "0"
+horizontal_alignment = 1
+
+[node name="JogadorDois" type="VBoxContainer" parent="Centro/Card/Conteudo/Placar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Nome" type="Label" parent="Centro/Card/Conteudo/Placar/JogadorDois"]
+layout_mode = 2
+text = "Jogador 2"
+horizontal_alignment = 1
+
+[node name="SaldoFinalDois" type="Label" parent="Centro/Card/Conteudo/Placar/JogadorDois"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "72"
+horizontal_alignment = 1
+
+[node name="Separador" type="ColorRect" parent="Centro/Card/Conteudo"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.94, 0.68, 0.24, 0.40)
 
 [node name="BotaoJogarNovamente" type="Button" parent="Centro/Card/Conteudo" groups=["botoes_interface"]]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "Jogar de Novo"
+text = "Reiniciar"
 
-[node name="BotaoSelecao" type="Button" parent="Centro/Card/Conteudo" groups=["botoes_interface"]]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 42)
-layout_mode = 2
-text = "Seleção de Cores"
-
-[node name="BotaoCreditos" type="Button" parent="Centro/Card/Conteudo" groups=["botoes_interface"]]
+[node name="BotaoNovoJogo" type="Button" parent="Centro/Card/Conteudo" groups=["botoes_interface"]]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
-text = "Créditos"
+text = "Novo Jogo"
 
 [node name="BotaoMenu" type="Button" parent="Centro/Card/Conteudo" groups=["botoes_interface"]]
 unique_name_in_owner = true
@@ -110,6 +142,5 @@ text = "Menu Principal"
 [node name="SonsInterface" parent="." instance=ExtResource("2_sons")]
 
 [connection signal="pressed" from="Centro/Card/Conteudo/BotaoJogarNovamente" to="." method="_on_jogar_novamente_pressed"]
-[connection signal="pressed" from="Centro/Card/Conteudo/BotaoSelecao" to="." method="_on_selecao_pressed"]
-[connection signal="pressed" from="Centro/Card/Conteudo/BotaoCreditos" to="." method="_on_creditos_pressed"]
+[connection signal="pressed" from="Centro/Card/Conteudo/BotaoNovoJogo" to="." method="_on_novo_jogo_pressed"]
 [connection signal="pressed" from="Centro/Card/Conteudo/BotaoMenu" to="." method="_on_menu_pressed"]

@@ -3,20 +3,18 @@ extends Control
 
 # --- CONSTANTES ---
 const CENA_PARTIDA: String = "res://scenes/levels/partida.tscn"
-const CENA_SELECAO: String = "res://scenes/ui/selecao_cores.tscn"
-const CENA_CREDITOS: String = "res://scenes/ui/creditos.tscn"
+const CENA_SELECAO_CORES: String = "res://scenes/ui/selecao_cores.tscn"
 const CENA_MENU: String = "res://scenes/ui/menu_principal.tscn"
 
 # --- TRANSPORTE ESTATICO ENTRE CENAS ---
 static var resultado_pendente: Dictionary = {}
 
 # --- REFERENCIAS A NODES ---
-@onready var faixa_vencedor: ColorRect = %FaixaVencedor
 @onready var titulo_vencedor: Label = %TituloVencedor
-@onready var resumo_saldos: Label = %ResumoSaldos
+@onready var saldo_final_um: Label = %SaldoFinalUm
+@onready var saldo_final_dois: Label = %SaldoFinalDois
 @onready var botao_jogar_novamente: Button = %BotaoJogarNovamente
-@onready var botao_selecao: Button = %BotaoSelecao
-@onready var botao_creditos: Button = %BotaoCreditos
+@onready var botao_novo_jogo: Button = %BotaoNovoJogo
 @onready var botao_menu: Button = %BotaoMenu
 @onready var sons: SonsInterface = $SonsInterface
 
@@ -50,12 +48,8 @@ func _on_jogar_novamente_pressed() -> void:
 	Partida.definir_configuracao(cores_partida, double_out_partida)
 	_transicionar_para(CENA_PARTIDA)
 
-func _on_selecao_pressed() -> void:
-	_transicionar_para(CENA_SELECAO)
-
-func _on_creditos_pressed() -> void:
-	Creditos.definir_retorno("res://scenes/ui/tela_vitoria.tscn")
-	_transicionar_para(CENA_CREDITOS)
+func _on_novo_jogo_pressed() -> void:
+	_transicionar_para(CENA_SELECAO_CORES)
 
 func _on_menu_pressed() -> void:
 	_transicionar_para(CENA_MENU)
@@ -69,11 +63,12 @@ func _aplicar_resultado(dados: Dictionary) -> void:
 	if cores.size() >= 2:
 		cores_partida = [cores[0] as Color, cores[1] as Color]
 
-	faixa_vencedor.color = cores_partida[clampi(vencedor, 0, 1)]
+	titulo_vencedor.add_theme_color_override(&"font_color", cores_partida[clampi(vencedor, 0, 1)])
 	titulo_vencedor.text = "Jogador %d Venceu!" % (vencedor + 1)
 	var s1: int = saldos[0] as int if saldos.size() >= 1 else 0
 	var s2: int = saldos[1] as int if saldos.size() >= 2 else 0
-	resumo_saldos.text = "Placar final — Jogador 1: %d  |  Jogador 2: %d" % [s1, s2]
+	saldo_final_um.text = str(s1)
+	saldo_final_dois.text = str(s2)
 
 func _carregar_dados_padrao_teste() -> void:
 	_aplicar_resultado({
@@ -85,8 +80,7 @@ func _carregar_dados_padrao_teste() -> void:
 
 func _transicionar_para(caminho_cena: String) -> void:
 	botao_jogar_novamente.disabled = true
-	botao_selecao.disabled = true
-	botao_creditos.disabled = true
+	botao_novo_jogo.disabled = true
 	botao_menu.disabled = true
 	AudioManager.parar_todos()
 	if sons != null:

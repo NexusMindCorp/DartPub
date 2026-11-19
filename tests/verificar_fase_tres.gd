@@ -2,6 +2,7 @@ extends Node
 
 const CENA_PARTIDA: PackedScene = preload("res://scenes/levels/partida.tscn")
 const CENA_VITORIA: PackedScene = preload("res://scenes/ui/tela_vitoria.tscn")
+const CENA_CORES: PackedScene = preload("res://scenes/ui/selecao_cores.tscn")
 const CENA_CREDITOS: PackedScene = preload("res://scenes/ui/creditos.tscn")
 
 var falhas: int = 0
@@ -66,6 +67,7 @@ func _testar_fluxo_fase_tres() -> Variant:
 	partida.tempo_placar = 0.8
 	partida.reiniciar()
 	var primeiro: int = partida.regras.jogador
+	_verificar_cor_da_vez(partida.hud, partida.cores_jogadores[primeiro])
 	_verificar_enquadramento(partida, false)
 
 	# Primeiro dardo: T20 e skip da apresentação
@@ -76,6 +78,8 @@ func _testar_fluxo_fase_tres() -> Variant:
 			break
 	_verificar(partida.estado == Partida.Estado.APRESENTACAO_IMPACTO and partida.entrada.modo_apresentacao,
 		"Após impacto deveria entrar em APRESENTACAO_IMPACTO com modo_apresentacao.")
+
+	_verificar(partida.hud.tentativas.text == "● ● ○", "O primeiro dardo gasto deve ficar vazado.")
 
 	var dardos_antes_skip: int = partida.dardos.get_child_count()
 	partida.mira.intencao = Vector2(0.15, 0.1)
@@ -116,6 +120,9 @@ func _testar_fluxo_fase_tres() -> Variant:
 	_verificar(partida.hud.painel_saldos.visible and partida.hud.painel_controles.visible,
 		"Os paineis do HUD devem voltar com a mira.")
 
+	_verificar_cor_da_vez(partida.hud, partida.cores_jogadores[1 - primeiro])
+	_verificar(partida.hud.tentativas.text == "● ● ●", "O novo turno deve restaurar os tres dardos.")
+
 	# Pausa congela e retoma
 	partida.entrada.pausa_pedida.emit()
 	_verificar(get_tree().paused and partida.pause_menu.visible, "Esc deveria pausar a árvore e abrir PauseMenu.")
@@ -136,12 +143,45 @@ func _verificar_enquadramento(partida: Partida, mostrar_quadro: bool) -> void:
 		_verificar(partida.camera_mira.is_position_in_frustum(canto) == mostrar_quadro,
 			"O quadro deve ficar fora da mira e inteiro na camera de placar.")
 
+func _verificar_cor_da_vez(hud: HudPartida, cor: Color) -> void:
+	_verificar(hud.vez.get_theme_color(&"font_color") == cor
+		and hud.tentativas.get_theme_color(&"font_color") == cor,
+		"Vez e indicadores devem usar a cor do jogador atual.")
+
 func _testar_f6_telas() -> Variant:
+	var selecao: SelecaoCores = CENA_CORES.instantiate() as SelecaoCores
+	add_child(selecao)
+	var seletor: OptionButton = selecao.seletor_double_out
+	_verificar(seletor.item_count == 2 and seletor.selected == 0 and seletor.get_item_text(0) == "Ativado",
+		"Double Out deve iniciar ativo e oferecer duas opcoes.")
+	seletor.select(1)
+	seletor.item_selected.emit(1)
+	_verificar(seletor.get_item_text(seletor.selected) == "Desativado"
+		and selecao.descricao_double_out.text == "Double Out: fechar zerando o saldo",
+		"O seletor deve atualizar a regra quando desativado.")
+	seletor.select(0)
+	seletor.item_selected.emit(0)
+	_verificar(selecao.descricao_double_out.text.ends_with("dobro ou bullseye"), "A regra deve voltar a exibir o double-out.")
+	selecao.queue_free()
+
 	var vitoria: TelaVitoria = CENA_VITORIA.instantiate() as TelaVitoria
 	add_child(vitoria)
 	await get_tree().process_frame
 	_verificar(vitoria.titulo_vencedor.text.contains("Jogador"), "TelaVitoria F6 deve carregar dados padrão.")
 	vitoria.queue_free()
+
+	var cores_finais: Array[Color] = [Color.BLUE, Color.ORANGE]
+	TelaVitoria.definir_resultado(1, [105, 0], cores_finais, false)
+	var resultado: TelaVitoria = CENA_VITORIA.instantiate() as TelaVitoria
+	add_child(resultado)
+	_verificar(resultado.titulo_vencedor.text == "Jogador 2 Venceu!"
+		and resultado.titulo_vencedor.get_theme_color(&"font_color") == cores_finais[1],
+		"O titulo da vitoria deve identificar o vencedor e usar sua cor.")
+	_verificar(resultado.saldo_final_um.text == "105" and resultado.saldo_final_dois.text == "0",
+		"O placar final deve mostrar os saldos de cada jogador.")
+	_verificar(resultado.cores_partida == cores_finais and not resultado.double_out_partida,
+		"Jogar de novo deve preservar as cores e a regra da partida.")
+	resultado.queue_free()
 
 	var creditos: Creditos = CENA_CREDITOS.instantiate() as Creditos
 	add_child(creditos)
