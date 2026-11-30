@@ -13,6 +13,9 @@ const OPCOES_CORES: Array[Dictionary] = [
 	{"nome": "Laranja", "cor": Color("#f97316")}
 ]
 
+# --- PARAMETROS CONFIGURAVEIS ---
+@export var permitir_cores_iguais: bool = false
+
 # --- REFERENCIAS A NODES ---
 @onready var amostra_um: ColorRect = %AmostraUm
 @onready var nome_cor_um: Label = %NomeCorUm
@@ -45,11 +48,11 @@ func _ready() -> void:
 # --- CALLBACKS ---
 func _on_cor_selecionada(jogador: int, indice: int) -> void:
 	if jogador == 0:
-		if indice == indice_dois:
+		if not permitir_cores_iguais and indice == indice_dois:
 			indice_dois = indice_um
 		indice_um = indice
 	else:
-		if indice == indice_um:
+		if not permitir_cores_iguais and indice == indice_um:
 			indice_um = indice_dois
 		indice_dois = indice
 	if sons != null:
